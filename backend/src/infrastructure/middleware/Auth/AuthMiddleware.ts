@@ -9,11 +9,11 @@ import { IUser } from "../../../domain/entities/User";
 export class AuthMiddleware implements IAuthMiddleware {
   constructor(private tokenEngine: ITokenEngine) {}
 
-  async verifyToken(
+  verifyToken = async (
     req: Request,
     res: Response,
     next: NextFunction
-  ): Promise<void> {
+  ): Promise<void> => {
     try {
       const authHeader = req.headers.authorization;
 

@@ -10,8 +10,15 @@ const startServer = async () => {
 
     // 2. Start HTTP Server
     const PORT = process.env.PORT || 4000;
-    server.listen(PORT, () => {
+    const httpServer = server.listen(PORT, () => {
       logger.info(`Server is running on port ${PORT}`);
+    });
+
+    // 3. Initialize Socket.io
+    import("./infrastructure/ioc/registry").then(({ default: container }) => {
+      const socketService = container.resolve("socketService") as any;
+      socketService.initialize(httpServer);
+      logger.info("Socket.io initialized successfully");
     });
   } catch (error) {
     logger.error("Failed to start the server", error);

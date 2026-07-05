@@ -4,7 +4,8 @@ import cookieParser from "cookie-parser";
 import { incomingLogger } from "../middleware/IncomingLogger/IncomingLogger";
 import { errorHandler } from "../middleware/ErrorHandler/ErrorHandler";
 import { getAuthRoutes } from "../routes/authAccessRoutes";
-import { setupRegistry } from "../ioc/registry";
+import { getTaskRoutes } from "../routes/taskAccessRoutes";
+import container, { setupRegistry } from "../ioc/registry";
 
 // Initialize DI container
 setupRegistry();
@@ -27,6 +28,7 @@ app.get("/api/health", (req: Request, res: Response) => {
 
 // API Routes
 app.use("/api/auth", getAuthRoutes());
+app.use("/api/tasks", getTaskRoutes(container));
 
 // Global Error Handler (must be the last middleware)
 app.use(errorHandler);

@@ -1,7 +1,5 @@
 import { Request, Response, NextFunction } from "express";
 import { IAuthUseCase } from "../useCases/authUseCase/IAuthUseCase";
-import { RegisterSchema } from "../infrastructure/validation/auth/RegisterSchema";
-import { LoginSchema } from "../infrastructure/validation/auth/LoginSchema";
 import { ApiError } from "../domain/errors/ApiError";
 import { ErrorCodes } from "../domain/enums/ErrorCodes";
 
@@ -10,17 +8,7 @@ export class AuthController {
 
   register = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { error, value } = RegisterSchema.validate(req.body, { abortEarly: false });
-      if (error) {
-        throw new ApiError(
-          400,
-          "Validation Error",
-          ErrorCodes.VALIDATION_ERROR,
-          error.details.map((d) => d.message)
-        );
-      }
-
-      const { user, accessToken, refreshToken } = await this.authUseCase.register(value);
+      const { user, accessToken, refreshToken } = await this.authUseCase.register(req.body);
 
       res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
@@ -41,17 +29,7 @@ export class AuthController {
 
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { error, value } = LoginSchema.validate(req.body, { abortEarly: false });
-      if (error) {
-        throw new ApiError(
-          400,
-          "Validation Error",
-          ErrorCodes.VALIDATION_ERROR,
-          error.details.map((d) => d.message)
-        );
-      }
-
-      const { user, accessToken, refreshToken } = await this.authUseCase.login(value);
+      const { user, accessToken, refreshToken } = await this.authUseCase.login(req.body);
 
       res.cookie("refreshToken", refreshToken, {
         httpOnly: true,

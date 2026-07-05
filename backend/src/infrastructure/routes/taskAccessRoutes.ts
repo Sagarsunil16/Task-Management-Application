@@ -1,21 +1,14 @@
-import { Router } from "express";
-import { AwilixContainer } from "awilix";
+import express from "express";
+import container from "../ioc/registry";
+import { TaskController } from "../../controllers/TaskController";
 
-export const getTaskRoutes = (container: AwilixContainer): Router => {
-  const router = Router();
-  
-  // Resolve dependencies lazily or at initialization
-  const taskController: any = container.resolve("taskController");
-  const authMiddleware: any = container.resolve("authMiddleware");
+const router = express.Router();
+const controller = container.resolve<TaskController>("taskController");
 
-  // Protect all task routes
-  router.use(authMiddleware.verifyToken.bind(authMiddleware));
+router.get("/", async (req, res, next) => controller.getAllTasks(req, res, next));
+router.post("/", async (req, res, next) => controller.createTask(req, res, next));
+router.put("/:id", async (req, res, next) => controller.updateTask(req, res, next));
+router.delete("/:id", async (req, res, next) => controller.deleteTask(req, res, next));
+router.get("/dashboard", async (req, res, next) => controller.getDashboardStats(req, res, next));
 
-  router.post("/", taskController.createTask);
-  router.get("/", taskController.getAllTasks);
-  router.get("/dashboard", taskController.getDashboardStats);
-  router.put("/:id", taskController.updateTask);
-  router.delete("/:id", taskController.deleteTask);
-
-  return router;
-};
+export default router;

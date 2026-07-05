@@ -1,13 +1,20 @@
 import { ITask } from "../../domain/entities/Task";
-import { ICreateTaskDto } from "../../domain/dtos/task/CreateTaskDto";
-import { IUpdateTaskDto } from "../../domain/dtos/task/UpdateTaskDto";
-import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
+import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
+import {
+  GetTasksVariablesDto,
+  GetTaskByIdVariablesDto,
+  CreateTaskVariablesDto,
+  UpdateTaskParamsDto,
+  UpdateTaskBodyDto,
+  DeleteTaskVariablesDto
+} from "../../domain/dtos/task/TaskVariablesDto";
+import { IUser } from "../../domain/entities/User";
 
 export interface ITaskUseCase {
-  getTasks(query: IGetTasksQueryDto): Promise<{ tasks: ITask[]; total: number }>;
-  getTaskById(taskId: string, userId: string): Promise<ITask>;
-  createTask(data: ICreateTaskDto): Promise<ITask>;
-  updateTask(taskId: string, userId: string, data: IUpdateTaskDto): Promise<ITask>;
-  deleteTask(taskId: string, userId: string): Promise<void>;
-  getDashboardStats(userId: string): Promise<any>;
+  getTasks(params: GetTasksVariablesDto, user: IUser): Promise<{ tasks: ITask[]; total: number }>;
+  getTaskById(params: GetTaskByIdVariablesDto, user: IUser): Promise<ITask>;
+  createTask(params: CreateTaskVariablesDto, user: IUser): Promise<ITask>;
+  updateTask(params: UpdateTaskParamsDto, body: UpdateTaskBodyDto, user: IUser): Promise<ITask>;
+  deleteTask(params: DeleteTaskVariablesDto, user: IUser): Promise<void>;
+  getDashboardStats(user: IUser): Promise<IDashboardStats>;
 }

@@ -1,17 +1,13 @@
-import { Router } from "express";
-import { AuthController } from "../../controllers/AuthController";
+import express from "express";
 import container from "../ioc/registry";
+import { AuthController } from "../../controllers/AuthController";
 
-export const getAuthRoutes = () => {
-  const router = Router();
-  
-  // Retrieve the controller instance from the Awilix DI container
-  const authController = container.resolve<AuthController>("authController");
-  
-  router.post("/register", authController.register);
-  router.post("/login", authController.login);
-  router.post("/refresh", authController.refresh);
-  router.post("/logout", authController.logout);
-  
-  return router;
-};
+const router = express.Router();
+const controller = container.resolve<AuthController>("authController");
+
+router.post("/register", async (req, res, next) => controller.register(req, res, next));
+router.post("/login", async (req, res, next) => controller.login(req, res, next));
+router.post("/refresh", async (req, res, next) => controller.refresh(req, res, next));
+router.post("/logout", async (req, res, next) => controller.logout(req, res, next));
+
+export default router;

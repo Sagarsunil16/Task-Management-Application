@@ -7,6 +7,14 @@ import { ILoginDto } from "../../domain/dtos/auth/LoginDto";
 import { IUserTokenDto } from "../../domain/dtos/user/UserTokenDto";
 import { ApiError } from "../../domain/errors/ApiError";
 import { ErrorCodes } from "../../domain/enums/ErrorCodes";
+import { RegisterSchema } from "../../infrastructure/validation/auth/RegisterSchema";
+import { LoginSchema } from "../../infrastructure/validation/auth/LoginSchema";
+import { RegisterVariablesDto, LoginVariablesDto } from "../../domain/dtos/auth/AuthVariablesDto";
+
+interface ITokenPayload {
+  _id: string;
+  email?: string;
+}
 
 export class AuthUseCase implements IAuthUseCase {
   constructor(
@@ -15,7 +23,13 @@ export class AuthUseCase implements IAuthUseCase {
     private tokenEngine: ITokenEngine
   ) {}
 
-  async register(data: IRegisterDto): Promise<IUserTokenDto> {
+  async register(params: RegisterVariablesDto): Promise<IUserTokenDto> {
+    const { error, value } = RegisterSchema.validate(params, { abortEarly: false });
+    if (error) {
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
+    }
+
+    const data = value as IRegisterDto;
     await this.authEngine.verifyNoDuplicateEmail(data.email);
     const passwordHash = await this.passwordEngine.hash(data.password!);
 
@@ -37,7 +51,13 @@ export class AuthUseCase implements IAuthUseCase {
     return { user: newUser, accessToken, refreshToken };
   }
 
-  async login(data: ILoginDto): Promise<IUserTokenDto> {
+  async login(params: LoginVariablesDto): Promise<IUserTokenDto> {
+    const { error, value } = LoginSchema.validate(params, { abortEarly: false });
+    if (error) {
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
+    }
+
+    const data = value as ILoginDto;
     const user = await this.authEngine.getUserForLogin(data.email);
 
     const isPasswordValid = await this.passwordEngine.compare(data.password!, user.password!);
@@ -45,7 +65,6 @@ export class AuthUseCase implements IAuthUseCase {
       throw new ApiError(401, "Invalid email or password", ErrorCodes.UNAUTHORIZED);
     }
 
-    // Strip password AND refreshToken from response payload
     const { password: _p, refreshToken: _rt, ...userWithoutPassword } = user;
 
     const accessToken = this.tokenEngine.signAccess({
@@ -66,9 +85,9 @@ export class AuthUseCase implements IAuthUseCase {
       throw new ApiError(401, "Refresh token is missing", ErrorCodes.UNAUTHORIZED);
     }
 
-    let payload: any;
+    let payload: ITokenPayload;
     try {
-      payload = this.tokenEngine.verifyRefresh(refreshToken);
+      payload = this.tokenEngine.verifyRefresh(refreshToken) as ITokenPayload;
     } catch (error) {
       throw new ApiError(401, "Refresh token is invalid or expired", ErrorCodes.UNAUTHORIZED);
     }
@@ -84,7 +103,6 @@ export class AuthUseCase implements IAuthUseCase {
       email: user.email,
     });
     
-    // Rotate refresh token
     const newRefreshToken = this.tokenEngine.signRefresh({
       _id: user._id?.toString(),
     });
@@ -98,11 +116,9 @@ export class AuthUseCase implements IAuthUseCase {
 
   async logout(refreshToken: string): Promise<void> {
     try {
-      const payload: any = this.tokenEngine.verifyRefresh(refreshToken);
+      const payload = this.tokenEngine.verifyRefresh(refreshToken) as ITokenPayload;
       await this.authEngine.saveRefreshToken(payload._id, null);
     } catch (error) {
-      // If token is invalid/expired, we don't care, we just want to log out.
-      // But we can't find the user ID. So we just ignore.
     }
   }
 }

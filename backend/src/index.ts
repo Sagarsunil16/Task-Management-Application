@@ -16,9 +16,11 @@ const startServer = async () => {
 
     // 3. Initialize Socket.io
     import("./infrastructure/ioc/registry").then(({ default: container }) => {
-      const socketService = container.resolve("socketService") as any;
-      socketService.initialize(httpServer);
-      logger.info("Socket.io initialized successfully");
+      import("./infrastructure/webSocket/ISocketService").then(({ }) => {
+        const socketService = container.resolve<{ initialize: (server: unknown) => void }>("socketService");
+        socketService.initialize(httpServer);
+        logger.info("Socket.io initialized successfully");
+      });
     });
   } catch (error) {
     logger.error("Failed to start the server", error);

@@ -2,16 +2,18 @@ import { ITaskRepository } from "./ITaskRepository";
 import { ITask } from "../../domain/entities/Task";
 import { TaskModel } from "../../infrastructure/models/TaskModel";
 import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
+import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
+import { SortOrder } from "mongoose";
 
 export class TaskRepository implements ITaskRepository {
   async findAllByUser(query: IGetTasksQueryDto): Promise<{ tasks: ITask[]; total: number }> {
     const { userId, status, priority, sortBy = "createdAt", order = "desc", page = 1, limit = 10 } = query;
 
-    const filter: any = { userId };
+    const filter: Record<string, unknown> = { userId };
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
 
-    const sortOptions: any = {};
+    const sortOptions: Record<string, SortOrder> = {};
     sortOptions[sortBy] = order === "asc" ? 1 : -1;
 
     const skip = (page - 1) * limit;
@@ -53,33 +55,30 @@ export class TaskRepository implements ITaskRepository {
     return result.deletedCount > 0;
   }
 
-  async getDashboardStats(userId: string): Promise<any> {
+  async getDashboardStats(userId: string): Promise<IDashboardStats> {
     const [statusStats, priorityStats, total] = await Promise.all([
-      TaskModel.aggregate([
+      TaskModel.aggregate<{ _id: string; count: number }>([
         { $match: { userId } },
         { $group: { _id: "$status", count: { $sum: 1 } } }
       ]),
-      TaskModel.aggregate([
+      TaskModel.aggregate<{ _id: string; count: number }>([
         { $match: { userId } },
         { $group: { _id: "$priority", count: { $sum: 1 } } }
       ]),
       TaskModel.countDocuments({ userId })
     ]);
 
-    const formattedStatus = statusStats.reduce((acc, curr) => {
-      acc[curr._id] = curr.count;
+    const byStatus = statusStats.reduce<IDashboardStats["byStatus"]>((acc, curr) => {
+      acc[curr._id as keyof IDashboardStats["byStatus"]] = curr.count;
       return acc;
     }, {});
 
-    const formattedPriority = priorityStats.reduce((acc, curr) => {
-      acc[curr._id] = curr.count;
+    const byPriority = priorityStats.reduce<IDashboardStats["byPriority"]>((acc, curr) => {
+      acc[curr._id as keyof IDashboardStats["byPriority"]] = curr.count;
       return acc;
     }, {});
 
-    return {
-      total,
-      byStatus: formattedStatus,
-      byPriority: formattedPriority
-    };
+    return { total, byStatus, byPriority };
   }
 }
+

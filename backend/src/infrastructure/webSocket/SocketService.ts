@@ -29,9 +29,14 @@ export class SocketService implements ISocketService {
     });
   }
 
-  emitToUser(userId: string, event: string, data: any): void {
+  emitToUser(userId: string, event: string, data: Record<string, unknown>): void {
     if (this.io) {
       this.io.to(userId).emit(event, data);
     }
   }
+
+  getIO(): Server | null {
+    return this.io;
+  }
 }
+

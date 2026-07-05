@@ -3,8 +3,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { incomingLogger } from "../middleware/IncomingLogger/IncomingLogger";
 import { errorHandler } from "../middleware/ErrorHandler/ErrorHandler";
-import { getAuthRoutes } from "../routes/authAccessRoutes";
-import { getTaskRoutes } from "../routes/taskAccessRoutes";
+import authRoutes from "../routes/authAccessRoutes";
+import taskRoutes from "../routes/taskAccessRoutes";
 import container, { setupRegistry } from "../ioc/registry";
 
 // Initialize DI container
@@ -27,8 +27,8 @@ app.get("/api/health", (req: Request, res: Response) => {
 });
 
 // API Routes
-app.use("/api/auth", getAuthRoutes());
-app.use("/api/tasks", getTaskRoutes(container));
+app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
 
 // Global Error Handler (must be the last middleware)
 app.use(errorHandler);

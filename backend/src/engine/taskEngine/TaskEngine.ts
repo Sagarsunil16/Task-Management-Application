@@ -2,6 +2,7 @@ import { ITaskEngine } from "./ITaskEngine";
 import { ITaskRepository } from "../../repositories/taskRepository/ITaskRepository";
 import { ITask } from "../../domain/entities/Task";
 import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
+import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
 
 export class TaskEngine implements ITaskEngine {
   constructor(private taskRepository: ITaskRepository) {}
@@ -26,7 +27,7 @@ export class TaskEngine implements ITaskEngine {
     return this.taskRepository.delete(taskId, userId);
   }
 
-  async getDashboardStats(userId: string): Promise<any> {
+  async getDashboardStats(userId: string): Promise<IDashboardStats> {
     return this.taskRepository.getDashboardStats(userId);
   }
 }

@@ -5,12 +5,23 @@ import { ITask } from "../../domain/entities/Task";
 import { ICreateTaskDto } from "../../domain/dtos/task/CreateTaskDto";
 import { IUpdateTaskDto } from "../../domain/dtos/task/UpdateTaskDto";
 import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
+import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
 import { ApiError } from "../../domain/errors/ApiError";
 import { ErrorCodes } from "../../domain/enums/ErrorCodes";
-import { CreateTaskSchema } from "../../infrastructure/validation/task/CreateTaskSchema";
-import { UpdateTaskSchema } from "../../infrastructure/validation/task/UpdateTaskSchema";
 import { TaskStatus } from "../../domain/enums/TaskStatus";
 import { TaskPriority } from "../../domain/enums/TaskPriority";
+import { IUser } from "../../domain/entities/User";
+import { CreateTaskSchema } from "../../infrastructure/validation/task/CreateTaskSchema";
+import { UpdateTaskSchema } from "../../infrastructure/validation/task/UpdateTaskSchema";
+import { GetTasksQuerySchema } from "../../infrastructure/validation/task/GetTasksQuerySchema";
+import {
+  GetTasksVariablesDto,
+  GetTaskByIdVariablesDto,
+  CreateTaskVariablesDto,
+  UpdateTaskParamsDto,
+  UpdateTaskBodyDto,
+  DeleteTaskVariablesDto
+} from "../../domain/dtos/task/TaskVariablesDto";
 
 export class TaskUseCase implements ITaskUseCase {
   constructor(
@@ -18,24 +29,36 @@ export class TaskUseCase implements ITaskUseCase {
     private socketEngine: ISocketEngine
   ) {}
 
-  async getTasks(query: IGetTasksQueryDto): Promise<{ tasks: ITask[]; total: number }> {
+  async getTasks(params: GetTasksVariablesDto, user: IUser): Promise<{ tasks: ITask[]; total: number }> {
+    const { error, value } = GetTasksQuerySchema.validate(params, { abortEarly: false, stripUnknown: true });
+    if (error) {
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
+    }
+
+    const query: IGetTasksQueryDto = {
+      ...value,
+      userId: String(user._id)
+    };
+
     return this.taskEngine.findAllByUser(query);
   }
 
-  async getTaskById(taskId: string, userId: string): Promise<ITask> {
-    const task = await this.taskEngine.findById(taskId, userId);
+  async getTaskById(params: GetTaskByIdVariablesDto, user: IUser): Promise<ITask> {
+    const taskId = params.id as string;
+    const task = await this.taskEngine.findById(taskId, String(user._id));
     if (!task) {
       throw new ApiError(404, "Task not found", ErrorCodes.NOT_FOUND);
     }
     return task;
   }
 
-  async createTask(data: ICreateTaskDto): Promise<ITask> {
-    const { error } = CreateTaskSchema.validate(data);
+  async createTask(params: CreateTaskVariablesDto, user: IUser): Promise<ITask> {
+    const { error, value } = CreateTaskSchema.validate({ ...params, userId: String(user._id) }, { abortEarly: false, stripUnknown: true });
     if (error) {
-      throw new ApiError(400, error.details[0].message, ErrorCodes.BAD_REQUEST);
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
     }
 
+    const data = value as ICreateTaskDto;
     const newTask = await this.taskEngine.create({
       ...data,
       status: data.status || TaskStatus.TODO,
@@ -46,13 +69,16 @@ export class TaskUseCase implements ITaskUseCase {
     return newTask;
   }
 
-  async updateTask(taskId: string, userId: string, data: IUpdateTaskDto): Promise<ITask> {
-    const { error } = UpdateTaskSchema.validate(data);
+  async updateTask(params: UpdateTaskParamsDto, body: UpdateTaskBodyDto, user: IUser): Promise<ITask> {
+    const { error, value } = UpdateTaskSchema.validate(body, { abortEarly: false, stripUnknown: true });
     if (error) {
-      throw new ApiError(400, error.details[0].message, ErrorCodes.BAD_REQUEST);
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
     }
 
-    const updatedTask = await this.taskEngine.update(taskId, userId, data);
+    const taskId = params.id as string;
+    const data = value as IUpdateTaskDto;
+    const updatedTask = await this.taskEngine.update(taskId, String(user._id), data);
+    
     if (!updatedTask) {
       throw new ApiError(404, "Task not found or you do not have permission to edit it", ErrorCodes.NOT_FOUND);
     }
@@ -61,16 +87,17 @@ export class TaskUseCase implements ITaskUseCase {
     return updatedTask;
   }
 
-  async deleteTask(taskId: string, userId: string): Promise<void> {
-    const isDeleted = await this.taskEngine.delete(taskId, userId);
+  async deleteTask(params: DeleteTaskVariablesDto, user: IUser): Promise<void> {
+    const taskId = params.id as string;
+    const isDeleted = await this.taskEngine.delete(taskId, String(user._id));
     if (!isDeleted) {
       throw new ApiError(404, "Task not found or you do not have permission to delete it", ErrorCodes.NOT_FOUND);
     }
 
-    this.socketEngine.emitTaskDeleted(userId, taskId);
+    this.socketEngine.emitTaskDeleted(String(user._id), taskId);
   }
 
-  async getDashboardStats(userId: string): Promise<any> {
-    return this.taskEngine.getDashboardStats(userId);
+  async getDashboardStats(user: IUser): Promise<IDashboardStats> {
+    return this.taskEngine.getDashboardStats(String(user._id));
   }
 }

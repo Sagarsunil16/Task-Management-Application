@@ -9,35 +9,33 @@ import { IUser } from "../../../domain/entities/User";
 export class AuthMiddleware implements IAuthMiddleware {
   constructor(private tokenEngine: ITokenEngine) {}
 
-  verifyToken = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const authHeader = req.headers.authorization;
+  async verify(): Promise<(req: Request, res: Response, next: NextFunction) => Promise<void>> {
+    return async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const authHeader = req.headers.authorization;
 
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        throw new ApiError(
-          401,
-          "No token provided or invalid format",
-          ErrorCodes.UNAUTHORIZED
-        );
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+          throw new ApiError(
+            401,
+            "No token provided or invalid format",
+            ErrorCodes.UNAUTHORIZED
+          );
+        }
+
+        const token = authHeader.split(" ")[1];
+        const decoded = this.tokenEngine.verifyAccess(token) as IUser;
+
+        req.user = decoded;
+        next();
+      } catch (error) {
+        if (error instanceof jwt.TokenExpiredError) {
+          next(new ApiError(401, "Token has expired", ErrorCodes.UNAUTHORIZED));
+        } else if (error instanceof jwt.JsonWebTokenError) {
+          next(new ApiError(401, "Invalid token", ErrorCodes.UNAUTHORIZED));
+        } else {
+          next(error);
+        }
       }
-
-      const token = authHeader.split(" ")[1];
-      const decoded = this.tokenEngine.verifyAccess(token) as IUser;
-
-      req.user = decoded;
-      next();
-    } catch (error) {
-      if (error instanceof jwt.TokenExpiredError) {
-        next(new ApiError(401, "Token has expired", ErrorCodes.UNAUTHORIZED));
-      } else if (error instanceof jwt.JsonWebTokenError) {
-        next(new ApiError(401, "Invalid token", ErrorCodes.UNAUTHORIZED));
-      } else {
-        next(error);
-      }
-    }
+    };
   }
 }

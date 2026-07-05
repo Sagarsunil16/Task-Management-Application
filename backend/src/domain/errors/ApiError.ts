@@ -1,13 +1,13 @@
 export class ApiError extends Error {
   statusCode: number;
   errorCode: string;
-  details?: any[];
+  details?: unknown[];
 
   constructor(
     statusCode: number,
     message: string,
     errorCode: string = "INTERNAL_SERVER_ERROR",
-    details?: any[]
+    details?: unknown[]
   ) {
     super(message);
     this.statusCode = statusCode;

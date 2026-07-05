@@ -8,6 +8,8 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
+  console.error("DEBUG ERROR HANDLER:", err);
+  
   if (err instanceof ApiError) {
     logger.error(`[API_ERROR] ${err.message}`, {
       statusCode: err.statusCode,
@@ -31,7 +33,7 @@ export const errorHandler = (
 
   return res.status(500).json({
     status: false,
-    errorMessage: "Internal Server Error",
+    errorMessage: err instanceof Error ? err.message : String(err),
     errorCode: "INTERNAL_SERVER_ERROR",
   });
 };

@@ -1,11 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { App } from "@/presentation/core/App";
+import { Provider } from "react-redux";
+import { store } from "@/application/store";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <div>
-      <h1>Task Management App</h1>
-      <p>Sprint 1 ✅ — Scaffolding complete. Sprint 2 coming next.</p>
-    </div>
+    <Provider store={store}>
+      <App />
+    </Provider>
   </React.StrictMode>
 );

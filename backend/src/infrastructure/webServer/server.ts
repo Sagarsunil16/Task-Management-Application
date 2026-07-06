@@ -6,6 +6,8 @@ import { errorHandler } from "../middleware/ErrorHandler/ErrorHandler";
 import authRoutes from "../routes/authAccessRoutes";
 import taskRoutes from "../routes/taskAccessRoutes";
 import container, { setupRegistry } from "../ioc/registry";
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from '../config/swagger';
 
 // Initialize DI container
 setupRegistry();
@@ -29,6 +31,9 @@ app.get("/api/health", (req: Request, res: Response) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
+
+// Swagger Documentation Route
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Global Error Handler (must be the last middleware)
 app.use(errorHandler);

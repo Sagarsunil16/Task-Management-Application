@@ -4,13 +4,14 @@ import { LayoutContainer, MainContent, TopBar, ContentArea, MobileMenuButton } f
 import { Sidebar } from "../../components/organisms/Sidebar/Sidebar";
 import { Drawer, useTheme, useMediaQuery, Typography } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useSocket } from "@/hooks/useSocket";
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const location = useLocation();
   
   // Initialize socket connection on app mount (inside protected layout)
   useSocket();

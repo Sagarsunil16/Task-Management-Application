@@ -9,7 +9,8 @@ export class TaskController {
   ) {}
 
   getAllTasks = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    (await this.authMiddleware.verify())(req, res, async () => {
+    (await this.authMiddleware.verify())(req, res, async (err?: unknown) => {
+      if (err) return next(err);
       try {
         const user = req.user!;
         const result = await this.taskUseCase.getTasks(req.query, user);
@@ -26,7 +27,8 @@ export class TaskController {
   };
 
   createTask = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    (await this.authMiddleware.verify())(req, res, async () => {
+    (await this.authMiddleware.verify())(req, res, async (err?: unknown) => {
+      if (err) return next(err);
       try {
         const user = req.user!;
         const newTask = await this.taskUseCase.createTask(req.body, user);
@@ -43,7 +45,8 @@ export class TaskController {
   };
 
   updateTask = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    (await this.authMiddleware.verify())(req, res, async () => {
+    (await this.authMiddleware.verify())(req, res, async (err?: unknown) => {
+      if (err) return next(err);
       try {
         const user = req.user!;
         const updatedTask = await this.taskUseCase.updateTask(req.params, req.body, user);
@@ -60,7 +63,8 @@ export class TaskController {
   };
 
   deleteTask = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    (await this.authMiddleware.verify())(req, res, async () => {
+    (await this.authMiddleware.verify())(req, res, async (err?: unknown) => {
+      if (err) return next(err);
       try {
         const user = req.user!;
         await this.taskUseCase.deleteTask(req.params, user);
@@ -77,7 +81,8 @@ export class TaskController {
   };
 
   getDashboardStats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    (await this.authMiddleware.verify())(req, res, async () => {
+    (await this.authMiddleware.verify())(req, res, async (err?: unknown) => {
+      if (err) return next(err);
       try {
         const user = req.user!;
         const stats = await this.taskUseCase.getDashboardStats(user);

@@ -6,14 +6,22 @@ import { ErrorCodes } from "../domain/enums/ErrorCodes";
 export class AuthController {
   constructor(private authUseCase: IAuthUseCase) {}
 
+  private getRefreshCookieOptions() {
+    const isProduction = process.env.NODE_ENV === "production";
+
+    return {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" as const : "lax" as const,
+    };
+  }
+
   register = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { user, accessToken, refreshToken } = await this.authUseCase.register(req.body);
 
       res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
+        ...this.getRefreshCookieOptions(),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -32,9 +40,7 @@ export class AuthController {
       const { user, accessToken, refreshToken } = await this.authUseCase.login(req.body);
 
       res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
+        ...this.getRefreshCookieOptions(),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -58,9 +64,7 @@ export class AuthController {
       const { user, accessToken, refreshToken: newRefreshToken } = await this.authUseCase.refresh(refreshToken);
 
       res.cookie("refreshToken", newRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
+        ...this.getRefreshCookieOptions(),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -82,9 +86,7 @@ export class AuthController {
       }
 
       res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
+        ...this.getRefreshCookieOptions(),
       });
 
       res.status(200).json({

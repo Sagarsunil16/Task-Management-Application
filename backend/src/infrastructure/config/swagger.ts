@@ -23,11 +23,6 @@ const options = {
         },
       },
     },
-    security: [
-      {
-        bearerAuth: [],
-      },
-    ],
   },
   apis: ['./src/infrastructure/docs/swagger/*.yml'],
 };

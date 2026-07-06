@@ -7,6 +7,7 @@
     "dev": "ts-node src/index.ts",
     "build": "tsc && tsc-alias",
     "test": "jest",
+    "test:integration": "jest --config jest.integration.config.js --runInBand",
     "seed": "ts-node src/infrastructure/database/seed.ts"
   },
   "keywords": [],

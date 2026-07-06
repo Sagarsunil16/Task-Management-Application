@@ -8,8 +8,6 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  console.error("DEBUG ERROR HANDLER:", err);
-  
   if (err instanceof ApiError) {
     logger.error(`[API_ERROR] ${err.message}`, {
       statusCode: err.statusCode,

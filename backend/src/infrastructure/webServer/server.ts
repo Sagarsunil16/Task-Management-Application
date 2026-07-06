@@ -8,6 +8,7 @@ import taskRoutes from "../routes/taskAccessRoutes";
 import container, { setupRegistry } from "../ioc/registry";
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from '../config/swagger';
+import { securityHeaders } from "../middleware/Security/SecurityHeaders";
 
 // Initialize DI container
 setupRegistry();
@@ -16,6 +17,7 @@ const app = express();
 
 // Middlewares
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173", credentials: true }));
+app.use(securityHeaders);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

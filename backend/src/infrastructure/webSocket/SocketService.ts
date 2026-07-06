@@ -2,9 +2,16 @@ import { Server as HttpServer } from "http";
 import { Server, Socket } from "socket.io";
 import { ISocketService } from "./ISocketService";
 import logger from "../logging/winstonLogger";
+import { ITokenEngine } from "../../engine/tokenEngine/ITokenEngine";
+
+interface SocketTokenPayload {
+  _id?: string;
+}
 
 export class SocketService implements ISocketService {
   private io: Server | null = null;
+
+  constructor(private tokenEngine: ITokenEngine) {}
 
   initialize(server: HttpServer): void {
     this.io = new Server(server, {
@@ -14,14 +21,29 @@ export class SocketService implements ISocketService {
       },
     });
 
-    this.io.on("connection", (socket: Socket) => {
-      logger.info(`Socket connected: ${socket.id}`);
+    this.io.use((socket, next) => {
+      try {
+        const token = socket.handshake.auth?.token;
+        if (typeof token !== "string") {
+          return next(new Error("Authentication required"));
+        }
 
-      // Clients should emit "joinRoom" with their userId when they authenticate
-      socket.on("joinRoom", (userId: string) => {
-        socket.join(userId);
-        logger.info(`Socket ${socket.id} joined room: ${userId}`);
-      });
+        const payload = this.tokenEngine.verifyAccess(token) as SocketTokenPayload;
+        if (!payload._id) {
+          return next(new Error("Invalid authentication token"));
+        }
+
+        socket.data.userId = payload._id;
+        next();
+      } catch {
+        next(new Error("Invalid or expired authentication token"));
+      }
+    });
+
+    this.io.on("connection", (socket: Socket) => {
+      const userId = socket.data.userId as string;
+      socket.join(userId);
+      logger.info(`Socket connected: ${socket.id}`);
 
       socket.on("disconnect", () => {
         logger.info(`Socket disconnected: ${socket.id}`);
@@ -39,4 +61,3 @@ export class SocketService implements ISocketService {
     return this.io;
   }
 }
-

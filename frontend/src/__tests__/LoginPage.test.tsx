@@ -37,7 +37,6 @@ describe('LoginPage', () => {
     vi.mocked(AuthRepository.login).mockResolvedValueOnce({
       user: { _id: '1', name: 'Test', email: 'test@test.com' },
       accessToken: 'token',
-      refreshToken: 'refresh',
     });
 
     const user = userEvent.setup();

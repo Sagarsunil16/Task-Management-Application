@@ -13,7 +13,6 @@ export const useSocket = () => {
     // Only connect if user is logged in
     if (user && user._id) {
       socketClient.connect();
-      socketClient.emit("joinRoom", user._id);
 
       // Listeners
       const handleTaskCreated = (task: ITask) => {

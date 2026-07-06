@@ -7,24 +7,25 @@ export type TaskDocument = Omit<ITask, "_id"> & Document;
 
 const taskSchema = new Schema<TaskDocument>(
   {
-    userId: { type: String, required: true, index: true },
+    userId: { type: String, required: true },
     title: { type: String, required: true },
     description: { type: String },
     status: {
       type: String,
       enum: Object.values(TaskStatus),
       default: TaskStatus.TODO,
-      index: true,
     },
     priority: {
       type: String,
       enum: Object.values(TaskPriority),
       default: TaskPriority.MEDIUM,
-      index: true,
     },
     dueDate: { type: Date },
   },
   { timestamps: true }
 );
+
+taskSchema.index({ userId: 1, status: 1, priority: 1, createdAt: -1 });
+taskSchema.index({ userId: 1, dueDate: 1 });
 
 export const TaskModel = mongoose.model<TaskDocument>("Task", taskSchema);

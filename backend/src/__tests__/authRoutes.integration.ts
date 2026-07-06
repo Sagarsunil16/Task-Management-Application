@@ -1,18 +1,8 @@
 import request from "supertest";
 import app from "../infrastructure/webServer/server";
-import mongoose from "mongoose";
-import { describe, it, expect, beforeEach } from "@jest/globals";
+import { describe, it, expect } from "@jest/globals";
 
 describe("Auth Routes (Integration)", () => {
-  beforeEach(async () => {
-    const collections = await mongoose.connection.db?.collections();
-    if (collections) {
-      for (let collection of collections) {
-        await collection.deleteMany({});
-      }
-    }
-  });
-
   describe("POST /api/auth/register", () => {
     it("should register a new user", async () => {
       const res = await request(app).post("/api/auth/register").send({

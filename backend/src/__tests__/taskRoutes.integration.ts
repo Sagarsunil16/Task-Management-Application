@@ -1,19 +1,11 @@
 import request from "supertest";
 import app from "../infrastructure/webServer/server";
-import mongoose from "mongoose";
 import { describe, it, expect, beforeEach } from "@jest/globals";
 
 describe("Task Routes (Integration)", () => {
   let accessToken: string;
 
   beforeEach(async () => {
-    const collections = await mongoose.connection.db?.collections();
-    if (collections) {
-      for (let collection of collections) {
-        await collection.deleteMany({});
-      }
-    }
-
     // Register a user and get the token
     const res = await request(app).post("/api/auth/register").send({
       name: "Task User",

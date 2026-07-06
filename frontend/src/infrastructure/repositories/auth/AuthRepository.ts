@@ -25,6 +25,10 @@ class AuthRepository {
       throw axiosError;
     }
   }
+
+  async logout(): Promise<void> {
+    await axiosInstance.post("/auth/logout");
+  }
 }
 
 export default new AuthRepository();

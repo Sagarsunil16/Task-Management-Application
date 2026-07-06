@@ -27,9 +27,6 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats, isLoading
   const inProgressCount = stats.byStatus[TaskStatus.IN_PROGRESS] || 0;
   const doneCount = stats.byStatus[TaskStatus.DONE] || 0;
 
-  // Let's assume total overdue is not in stats currently, we just show "In Progress" instead of a 4th card, or maybe we can map high priority as the 4th card.
-  // Wait, let's use Total, To Do, In Progress, Done as the 4 cards.
-
   return (
     <StatsGrid>
       <DashboardStatsCard
@@ -47,8 +44,14 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats, isLoading
       <DashboardStatsCard
         title="In Progress"
         count={inProgressCount}
-        icon={<WarningAmberIcon />}
+        icon={<AccessTimeIcon />}
         color={themeColors.warning.main}
+      />
+      <DashboardStatsCard
+        title="Overdue"
+        count={stats.overdue}
+        icon={<WarningAmberIcon />}
+        color={themeColors.error.main}
       />
       <DashboardStatsCard
         title="Completed"

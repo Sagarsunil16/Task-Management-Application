@@ -3,6 +3,7 @@ import { ITask } from "../../domain/entities/Task";
 import { TaskModel } from "../../infrastructure/models/TaskModel";
 import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
 import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
+import { TaskStatus } from "../../domain/enums/TaskStatus";
 import { SortOrder } from "mongoose";
 
 export class TaskRepository implements ITaskRepository {
@@ -56,7 +57,7 @@ export class TaskRepository implements ITaskRepository {
   }
 
   async getDashboardStats(userId: string): Promise<IDashboardStats> {
-    const [statusStats, priorityStats, total] = await Promise.all([
+    const [statusStats, priorityStats, total, overdue] = await Promise.all([
       TaskModel.aggregate<{ _id: string; count: number }>([
         { $match: { userId } },
         { $group: { _id: "$status", count: { $sum: 1 } } }
@@ -65,7 +66,12 @@ export class TaskRepository implements ITaskRepository {
         { $match: { userId } },
         { $group: { _id: "$priority", count: { $sum: 1 } } }
       ]),
-      TaskModel.countDocuments({ userId })
+      TaskModel.countDocuments({ userId }),
+      TaskModel.countDocuments({
+        userId,
+        dueDate: { $lt: new Date() },
+        status: { $ne: TaskStatus.DONE },
+      }),
     ]);
 
     const byStatus = statusStats.reduce<IDashboardStats["byStatus"]>((acc, curr) => {
@@ -78,7 +84,6 @@ export class TaskRepository implements ITaskRepository {
       return acc;
     }, {});
 
-    return { total, byStatus, byPriority };
+    return { total, overdue, byStatus, byPriority };
   }
 }
-

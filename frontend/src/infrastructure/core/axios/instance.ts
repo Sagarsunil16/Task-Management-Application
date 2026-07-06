@@ -128,10 +128,14 @@ axiosInstance.interceptors.response.use(
     }
 
     // Handle unauthorized errors (Token Expiration)
+    const requestUrl = error.config?.url ?? "";
+    const isAuthRequest = ["/auth/login", "/auth/register", "/auth/refresh"].some(
+      (path) => requestUrl.includes(path)
+    );
+
     if (
-      error.response &&
-      error.response.status === 401 &&
-      !error.response.data.errorCode &&
+      error.response?.status === 401 &&
+      !isAuthRequest &&
       !error.config._retry
     ) {
       const originalRequest = error.config;

@@ -43,7 +43,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <MainContent>
         {/* Mobile Topbar */}
         <TopBar>
-          <MobileMenuButton onClick={handleDrawerToggle}>
+          <MobileMenuButton aria-label="Open navigation menu" onClick={handleDrawerToggle}>
             <MenuIcon />
           </MobileMenuButton>
           <Typography variant="h6" sx={{ fontWeight: 600 }}>

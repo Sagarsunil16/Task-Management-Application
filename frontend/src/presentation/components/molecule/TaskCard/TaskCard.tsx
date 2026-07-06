@@ -58,12 +58,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, onEdit, onDel
           }}
         >
           {onEdit && (
-            <IconButton size="small" onClick={handleEdit} sx={{ color: "text.secondary" }}>
+            <IconButton aria-label="Edit task" size="small" onClick={handleEdit} sx={{ color: "text.secondary" }}>
               <EditOutlinedIcon fontSize="small" />
             </IconButton>
           )}
           {onDelete && (
-            <IconButton size="small" onClick={handleDelete} sx={{ color: "error.main" }}>
+            <IconButton aria-label="Delete task" size="small" onClick={handleDelete} sx={{ color: "error.main" }}>
               <DeleteOutlineOutlinedIcon fontSize="small" />
             </IconButton>
           )}

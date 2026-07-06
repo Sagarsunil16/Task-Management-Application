@@ -4,13 +4,10 @@ import { RegisterPage } from "@/presentation/pages/RegisterPage/RegisterPage";
 import { ProtectedRoute } from "@/presentation/router/ProtectedRoute";
 import { PublicRoute } from "@/presentation/router/PublicRoute";
 
-// Dummy dashboard component for Sprint 4
-const DashboardStub = () => (
-  <div style={{ padding: 40, textAlign: "center" }}>
-    <h1>Dashboard (Sprint 5)</h1>
-    <p>You have successfully logged in!</p>
-  </div>
-);
+import { DashboardPage } from "@/presentation/pages/DashboardPage/DashboardPage";
+import { TasksPage } from "@/presentation/pages/TasksPage/TasksPage";
+import { KanbanPage } from "@/presentation/pages/KanbanPage/KanbanPage";
+import { AppLayout } from "@/presentation/templates/AppLayout/AppLayout";
 
 export const router = createBrowserRouter([
   {
@@ -34,8 +31,22 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        path: "/dashboard",
-        element: <DashboardStub />,
+        path: "/",
+        element: <AppLayout />,
+        children: [
+          {
+            path: "dashboard",
+            element: <DashboardPage />,
+          },
+          {
+            path: "tasks",
+            element: <TasksPage />,
+          },
+          {
+            path: "kanban",
+            element: <KanbanPage />,
+          },
+        ],
       },
     ],
   },

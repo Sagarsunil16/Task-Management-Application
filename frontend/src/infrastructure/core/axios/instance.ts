@@ -14,6 +14,22 @@ import { v4 as uuidv4 } from "uuid";
 const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api";
 
 let rateLimitToastShown = false;
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}> = [];
+
+const processQueue = (error: Error | null, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token!);
+    }
+  });
+  failedQueue = [];
+};
 
 const createAxiosClient = (baseURL: string): AxiosInstance => {
   const client = axios.create({
@@ -21,6 +37,7 @@ const createAxiosClient = (baseURL: string): AxiosInstance => {
     headers: {
       "Content-Type": "application/json",
     },
+    withCredentials: true, // Needed to send the refreshToken cookie
     timeout: import.meta.env.VITE_API_TIMEOUT ? Number(import.meta.env.VITE_API_TIMEOUT) : 10000,
   });
 
@@ -110,14 +127,64 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Handle unauthorized errors
+    // Handle unauthorized errors (Token Expiration)
     if (
       error.response &&
       error.response.status === 401 &&
-      !error.response.data.errorCode
+      !error.response.data.errorCode &&
+      !error.config._retry
     ) {
-      localStorage.removeItem("token");
-      throw new UnauthorizedError();
+      const originalRequest = error.config;
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return axiosInstance(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      return new Promise((resolve, reject) => {
+        // Attempt to refresh the token using the HTTP-Only cookie
+        axios
+          .post(`${baseUrl}/auth/refresh`, {}, { withCredentials: true })
+          .then(({ data }) => {
+            const newAccessToken = data.data.accessToken;
+            localStorage.setItem("token", newAccessToken);
+            
+            // Also update the user object if needed
+            if (data.data.user) {
+              localStorage.setItem("user", JSON.stringify(data.data.user));
+            }
+
+            axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${newAccessToken}`;
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+            
+            processQueue(null, newAccessToken);
+            resolve(axiosInstance(originalRequest));
+          })
+          .catch((err) => {
+            processQueue(err, null);
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            
+            // Dispatch a logout event for React to catch (or force reload)
+            window.location.href = "/login";
+            
+            reject(new UnauthorizedError());
+          })
+          .finally(() => {
+            isRefreshing = false;
+          });
+      });
     }
 
     return Promise.reject(error);

@@ -1,12 +1,17 @@
 import React, { useState } from "react";
+import type { RegisterPageProps } from "./RegisterPageProps";
+import { FormBox, FooterText, StyledLink } from "./RegisterPage.styled";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { TextField, Box, Typography } from "@mui/material";
+import { TextField } from "@mui/material";
 import { CustomButton } from "@/presentation/components/atoms/CustomButton/CustomButton";
 import { AuthLayout } from "@/presentation/templates/AuthLayout/AuthLayout";
 import AuthRepository from "@/infrastructure/repositories/auth/AuthRepository";
-import { useNavigate, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setCredentials } from "@/application/auth/authSlice";
+import type { AppDispatch } from "@/application/store";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import type RegisterRequestDto from "@/infrastructure/repositories/auth/dtos/RegisterRequestDto";
 import type { AxiosError } from "axios";
@@ -17,7 +22,7 @@ const schema = yup.object({
   password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
 });
 
-export const RegisterPage: React.FC = () => {
+export const RegisterPage: React.FC<RegisterPageProps> = () => {
   const {
     control,
     handleSubmit,
@@ -31,19 +36,26 @@ export const RegisterPage: React.FC = () => {
     },
   });
 
+  const dispatch = useDispatch<AppDispatch>();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const onSubmit = async (data: RegisterRequestDto) => {
     setIsLoading(true);
     try {
-      await AuthRepository.register(data);
-      toast.success("Registration successful! Please login.");
-      navigate("/login");
+      const response = await AuthRepository.register(data);
+      dispatch(
+        setCredentials({
+          user: response.user,
+          accessToken: response.accessToken,
+        })
+      );
+      toast.success("Registration successful! Welcome aboard.");
+      navigate("/dashboard");
     } catch (error) {
-      const err = error as AxiosError<{ message: string }>;
+      const err = error as AxiosError<{ errorMessage: string }>;
       toast.error(
-        err.response?.data?.message || "Registration failed. Please try again."
+        err.response?.data?.errorMessage || "Registration failed. Please try again."
       );
     } finally {
       setIsLoading(false);
@@ -55,7 +67,7 @@ export const RegisterPage: React.FC = () => {
       title="Create Account"
       subtitle="Join Mayfair Tasks to manage your workflow"
     >
-      <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ mt: 2 }}>
+      <FormBox onSubmit={handleSubmit(onSubmit)}>
         <Controller
           name="name"
           control={control}
@@ -114,16 +126,11 @@ export const RegisterPage: React.FC = () => {
           Sign Up
         </CustomButton>
 
-        <Typography variant="body2" align="center" color="text.secondary">
+        <FooterText variant="body2">
           Already have an account?{" "}
-          <Link
-            to="/login"
-            style={{ color: "#6366F1", textDecoration: "none", fontWeight: 600 }}
-          >
-            Login here
-          </Link>
-        </Typography>
-      </Box>
+          <StyledLink to="/login">Login here</StyledLink>
+        </FooterText>
+      </FormBox>
     </AuthLayout>
   );
 };

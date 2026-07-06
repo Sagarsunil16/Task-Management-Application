@@ -1,4 +1,5 @@
 import { IAuthUseCase } from "./IAuthUseCase";
+import { IUser } from "../../domain/entities/User";
 import { IAuthEngine } from "../../engine/authEngine/IAuthEngine";
 import { IPasswordEngine } from "../../engine/passwordEngine/IPasswordEngine";
 import { ITokenEngine } from "../../engine/tokenEngine/ITokenEngine";
@@ -48,7 +49,9 @@ export class AuthUseCase implements IAuthUseCase {
 
     await this.authEngine.saveRefreshToken(newUser._id?.toString() as string, refreshToken);
 
-    return { user: newUser, accessToken, refreshToken };
+    const { refreshToken: _rt, ...cleanUser } = newUser as unknown as Record<string, unknown>;
+
+    return { user: cleanUser as unknown as Omit<IUser, "password">, accessToken, refreshToken };
   }
 
   async login(params: LoginVariablesDto): Promise<IUserTokenDto> {
@@ -65,19 +68,17 @@ export class AuthUseCase implements IAuthUseCase {
       throw new ApiError(401, "Invalid email or password", ErrorCodes.UNAUTHORIZED);
     }
 
-    const { password: _p, refreshToken: _rt, ...userWithoutPassword } = user;
+    const { password: _p, refreshToken: _rt, __v, ...userWithoutPassword } = user as unknown as Record<string, unknown>;
 
     const accessToken = this.tokenEngine.signAccess({
       _id: user._id?.toString(),
       email: user.email,
     });
-    const refreshToken = this.tokenEngine.signRefresh({
-      _id: user._id?.toString(),
-    });
+    const refreshToken = this.tokenEngine.signRefresh({ _id: user._id?.toString() });
 
     await this.authEngine.saveRefreshToken(user._id?.toString() as string, refreshToken);
 
-    return { user: userWithoutPassword, accessToken, refreshToken };
+    return { user: userWithoutPassword as unknown as Omit<IUser, "password">, accessToken, refreshToken };
   }
 
   async refresh(refreshToken: string): Promise<IUserTokenDto> {
@@ -109,9 +110,9 @@ export class AuthUseCase implements IAuthUseCase {
 
     await this.authEngine.saveRefreshToken(userId, newRefreshToken);
     
-    const { password: _p, refreshToken: _rt, ...userWithoutPassword } = user;
+    const { password: _p, refreshToken: _rt, ...userWithoutPassword } = user as unknown as Record<string, unknown>;
 
-    return { user: userWithoutPassword, accessToken, refreshToken: newRefreshToken };
+    return { user: userWithoutPassword as unknown as Omit<IUser, "password">, accessToken, refreshToken: newRefreshToken };
   }
 
   async logout(refreshToken: string): Promise<void> {

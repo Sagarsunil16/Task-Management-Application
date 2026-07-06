@@ -14,6 +14,6 @@ export const CreateTaskSchema = Joi.object({
   priority: Joi.string()
     .valid(...Object.values(TaskPriority))
     .optional(),
-  dueDate: Joi.date().iso().optional(),
+  dueDate: Joi.date().iso().optional().allow(null),
   userId: Joi.string().required(),
 });

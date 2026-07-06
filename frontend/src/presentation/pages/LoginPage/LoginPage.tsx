@@ -1,14 +1,16 @@
 import React, { useState } from "react";
+import type { LoginPageProps } from "./LoginPageProps";
+import { FormBox, FooterText, StyledLink } from "./LoginPage.styled";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { TextField, Box, Typography } from "@mui/material";
+import { TextField } from "@mui/material";
 import { CustomButton } from "@/presentation/components/atoms/CustomButton/CustomButton";
 import { AuthLayout } from "@/presentation/templates/AuthLayout/AuthLayout";
 import AuthRepository from "@/infrastructure/repositories/auth/AuthRepository";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "@/application/auth/authSlice";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import type LoginRequestDto from "@/infrastructure/repositories/auth/dtos/LoginRequestDto";
 import type { AxiosError } from "axios";
@@ -18,7 +20,7 @@ const schema = yup.object({
   password: yup.string().required("Password is required"),
 });
 
-export const LoginPage: React.FC = () => {
+export const LoginPage: React.FC<LoginPageProps> = () => {
   const {
     control,
     handleSubmit,
@@ -48,9 +50,9 @@ export const LoginPage: React.FC = () => {
       toast.success("Welcome back!");
       navigate("/dashboard");
     } catch (error) {
-      const err = error as AxiosError<{ message: string }>;
+      const err = error as AxiosError<{ errorMessage: string }>;
       toast.error(
-        err.response?.data?.message || "Login failed. Please try again."
+        err.response?.data?.errorMessage || "Login failed. Please try again."
       );
     } finally {
       setIsLoading(false);
@@ -62,7 +64,7 @@ export const LoginPage: React.FC = () => {
       title="Welcome Back"
       subtitle="Sign in to continue to Mayfair Tasks"
     >
-      <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ mt: 2 }}>
+      <FormBox onSubmit={handleSubmit(onSubmit)}>
         <Controller
           name="email"
           control={control}
@@ -106,16 +108,11 @@ export const LoginPage: React.FC = () => {
           Sign In
         </CustomButton>
 
-        <Typography variant="body2" align="center" color="text.secondary">
+        <FooterText variant="body2">
           Don't have an account?{" "}
-          <Link
-            to="/register"
-            style={{ color: "#6366F1", textDecoration: "none", fontWeight: 600 }}
-          >
-            Register here
-          </Link>
-        </Typography>
-      </Box>
+          <StyledLink to="/register">Register here</StyledLink>
+        </FooterText>
+      </FormBox>
     </AuthLayout>
   );
 };

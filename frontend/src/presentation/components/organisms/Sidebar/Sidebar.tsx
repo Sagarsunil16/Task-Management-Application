@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
           <Typography variant="body2" color="text.secondary">
             {mode === "dark" ? "Dark Mode" : "Light Mode"}
           </Typography>
-          <IconButton onClick={toggleTheme} size="small">
+          <IconButton aria-label={`Switch to ${mode === "dark" ? "light" : "dark"} mode`} onClick={toggleTheme} size="small">
             {mode === "dark" ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
           </IconButton>
         </Box>

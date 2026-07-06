@@ -1,6 +1,7 @@
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api";
+const SOCKET_URL = rawBaseUrl.replace(/\/api\/?$/, "") || "http://localhost:4000";
 
 class SocketClient {
   private socket: Socket | null = null;

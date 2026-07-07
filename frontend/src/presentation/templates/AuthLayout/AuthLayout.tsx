@@ -1,6 +1,9 @@
 import React from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, IconButton } from "@mui/material";
 import Dataset from "@mui/icons-material/Dataset";
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import { useGetTheme } from "@/presentation/theme/ThemeContext";
 import {
   StyledAuthContainer,
   StyledAuthCard,
@@ -17,6 +20,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   title,
   subtitle,
 }) => {
+  const { mode, toggleTheme } = useGetTheme();
+
   return (
     <StyledAuthContainer>
       {/* LEFT SIDE: Visual Anchor */}
@@ -74,6 +79,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 
       {/* RIGHT SIDE: Form Container */}
       <StyledFormSide>
+        <Box sx={{ position: "absolute", top: 24, right: 24, zIndex: 10 }}>
+          <IconButton onClick={toggleTheme} sx={{ color: "var(--text-secondary)", backgroundColor: "var(--bg-paper)", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", '&:hover': { backgroundColor: "var(--bg-surface-low)" } }}>
+            {mode === 'dark' ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
+          </IconButton>
+        </Box>
         <StyledAuthCard>
           {/* Mobile Logo */}
           <Box sx={{ display: { xs: "flex", lg: "none" }, alignItems: "center", gap: 1, justifyContent: "center", mb: 6 }}>

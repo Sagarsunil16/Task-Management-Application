@@ -39,6 +39,7 @@ export const GlassCard = styled(Box)(() => ({
 // RIGHT SIDE (Form Container)
 export const StyledFormSide = styled(Box)(({ theme }) => ({
   flex: 1,
+  position: "relative",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",

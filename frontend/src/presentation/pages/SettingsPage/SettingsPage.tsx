@@ -260,11 +260,30 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
             This action cannot be undone. This will permanently delete your account, your profile, and all your created tasks from our servers.
           </DialogContentText>
         </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button onClick={() => setIsDeleteDialogOpen(false)} color="inherit" disabled={isDeleting} sx={{ textTransform: 'none', fontWeight: 600 }}>
+        <DialogActions sx={{ 
+          padding: '16px 24px', 
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' }, 
+          gap: { xs: 2, sm: 1 },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: { xs: 0, sm: 1 } // override MUI default left margin on subsequent buttons when in column layout
+          }
+        }}>
+          <Button 
+            onClick={() => setIsDeleteDialogOpen(false)} 
+            color="inherit" 
+            disabled={isDeleting} 
+            sx={{ textTransform: 'none', fontWeight: 600, width: { xs: '100%', sm: 'auto' }, margin: { xs: 0, sm: 'inherit' } }}
+          >
             Cancel
           </Button>
-          <Button onClick={handleDeleteAccount} color="error" variant="contained" disabled={isDeleting} sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
+          <Button 
+            onClick={handleDeleteAccount} 
+            color="error" 
+            variant="contained" 
+            disabled={isDeleting} 
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', width: { xs: '100%', sm: 'auto' }, margin: { xs: 0, sm: 'inherit' } }}
+          >
             {isDeleting ? <CircularProgress size={24} color="inherit" /> : "Delete Permanently"}
           </Button>
         </DialogActions>

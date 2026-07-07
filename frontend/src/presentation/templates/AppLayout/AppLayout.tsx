@@ -22,9 +22,13 @@ import { Drawer, useTheme, useMediaQuery, Typography, Box } from "@mui/material"
 import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import { IconButton } from "@mui/material";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useSocket } from "@/hooks/useSocket";
 import { useSelector } from "react-redux";
+import { useGetTheme } from "@/presentation/theme/ThemeContext";
 import type { RootState } from "@/application/store";
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
@@ -36,6 +40,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const location = useLocation();
   const { user } = useSelector((state: RootState) => state.auth);
   const initialMount = useRef(true);
+  const { mode, toggleTheme } = useGetTheme();
   
   // Initialize socket connection on app mount (inside protected layout)
   useSocket();
@@ -120,6 +125,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             </TopBarNavTabs>
 
             <UserActionsGroup>
+              <IconButton onClick={toggleTheme} sx={{ color: "var(--text-secondary)", mr: { xs: 0, sm: 1 } }}>
+                {mode === 'dark' ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+              </IconButton>
+              
               <NotificationButton>
                 <NotificationsNoneIcon />
                 <NotificationBadge />

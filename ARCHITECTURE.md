@@ -19,7 +19,48 @@ Awilix wires concrete dependencies in one registry. This keeps controllers and u
 
 The normal request path is:
 
-`route -> authentication middleware -> controller -> use case -> engine -> repository -> MongoDB`
+`route -> controller -> authentication middleware verification -> use case -> engine -> repository -> MongoDB`
+
+### Backend Architecture Diagram
+
+```mermaid
+graph TD
+    subgraph Infrastructure Layer
+        Router[Express Routes]
+        Middleware[Auth Middleware]
+        Awilix[Awilix DI Container]
+    end
+    
+    subgraph Interface Layer
+        Controller[Controllers]
+    end
+    
+    subgraph Application Layer
+        UseCase[Use Cases]
+    end
+    
+    subgraph Domain Layer
+        Engine[Domain Engines]
+        Entity[Entities & Enums]
+    end
+    
+    subgraph Persistence Layer
+        Repository[Repositories]
+        MongoDB[(MongoDB)]
+    end
+
+    Router --> Middleware
+    Middleware --> Controller
+    Controller --> UseCase
+    UseCase --> Engine
+    Engine --> Entity
+    Engine --> Repository
+    Repository --> MongoDB
+    Awilix -.->|Injects Dependencies| Controller
+    Awilix -.->|Injects Dependencies| UseCase
+    Awilix -.->|Injects Dependencies| Engine
+    Awilix -.->|Injects Dependencies| Repository
+```
 
 ## Frontend boundaries
 
@@ -31,6 +72,46 @@ The frontend separates:
 - **Presentation**: router, pages, templates, theme, and Atomic Design components.
 
 Atoms such as badges and buttons are combined into molecules such as `TaskCard` and `TaskForm`; organisms such as lists, boards, statistics, and navigation compose pages. Pages dispatch application actions instead of embedding transport details. Axios attaches access tokens, retries safe GET requests, queues requests during a single refresh attempt, and redirects to login only when refresh fails.
+
+### Frontend Architecture Diagram
+
+```mermaid
+graph TD
+    subgraph Presentation Layer
+        Router[React Router]
+        Pages[Pages]
+        Organisms[Organisms]
+        Molecules[Molecules]
+        Atoms[Atoms]
+    end
+    
+    subgraph Application Layer
+        Redux[Redux Store]
+        Slices[State Slices]
+    end
+    
+    subgraph Infrastructure Layer
+        Axios[Axios with Interceptors]
+        SocketIO[Socket.io Client]
+        AuthRepo[Auth Repository]
+        TaskRepo[Task Repository]
+    end
+
+    Router --> Pages
+    Pages --> Organisms
+    Organisms --> Molecules
+    Molecules --> Atoms
+    
+    Pages --> Redux
+    Redux --> Slices
+    
+    Slices --> AuthRepo
+    Slices --> TaskRepo
+    
+    AuthRepo --> Axios
+    TaskRepo --> Axios
+    Pages --> SocketIO
+```
 
 ## Data model and indexes
 
@@ -58,6 +139,35 @@ Dashboard aggregates are also scoped by `userId`. A task is overdue only when it
 5. On an expired access token, one Axios refresh operation runs while concurrent failed requests wait in a queue.
 6. The backend verifies the refresh cookie against both its JWT signature and the value stored for that user, rotates it, and issues a new access token.
 7. Logout invalidates the stored refresh token and clears the cookie with the same security attributes used when setting it.
+
+### Token Lifecycle Sequence
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend API
+    participant MongoDB
+    
+    User->>Frontend: Enters Credentials
+    Frontend->>Backend API: POST /api/auth/login
+    Backend API->>MongoDB: Fetch User & Hash
+    MongoDB-->>Backend API: Return User
+    Backend API->>Backend API: Verify bcrypt hash
+    Backend API->>Backend API: Generate Access & Refresh Tokens
+    Backend API->>MongoDB: Store Refresh Token
+    Backend API-->>Frontend: Return AccessToken (JSON) + RefreshToken (HTTP-Only Cookie)
+    
+    Note over Frontend,Backend API: 15 Minutes Later (Token Expires)
+    
+    Frontend->>Backend API: GET /api/tasks (Bearer AccessToken)
+    Backend API-->>Frontend: 401 Unauthorized
+    Frontend->>Backend API: POST /api/auth/refresh (Sends Cookie)
+    Backend API->>MongoDB: Verify Cookie against DB
+    Backend API-->>Frontend: Return New AccessToken + Rotate Cookie
+    Frontend->>Backend API: Retry GET /api/tasks (New Bearer Token)
+    Backend API-->>Frontend: 200 OK
+```
 
 Production refresh cookies use `Secure`, `HttpOnly`, and `SameSite=None` because frontend and backend may be deployed on different sites. CORS allows credentials only from `CORS_ORIGIN`. Login/registration are rate limited, API responses receive security headers, and errors avoid exposing passwords, tokens, or database credentials.
 

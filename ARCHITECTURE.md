@@ -2,7 +2,7 @@
 
 ## System overview
 
-TaskFlow is a TypeScript MERN application with a React single-page client, an Express REST and Socket.io server, and MongoDB persistence. The principal constraint is ownership: every task operation is scoped to the authenticated user. REST handles durable state transitions; Socket.io distributes those transitions to the same user's other connected clients.
+TaskFlow is a TypeScript MERN application with a React single-page client, an Express REST and Socket.io server, and MongoDB persistence. It is intentionally structured as a clean-architecture-inspired, production-oriented codebase: HTTP, business logic, persistence, and delivery concerns are separated so the application is easier to test, evolve, and scale. The principal constraint is ownership: every task operation is scoped to the authenticated user. REST handles durable state transitions; Socket.io distributes those transitions to the same user's other connected clients.
 
 ## Backend boundaries
 
@@ -15,7 +15,7 @@ The backend follows a layered clean-architecture style:
 5. **Controllers** translate HTTP requests into use-case calls and responses.
 6. **Infrastructure** contains Express routes/middleware, Mongoose schemas, logging, Swagger, Socket.io, and the Awilix composition root.
 
-Awilix wires concrete dependencies in one registry. This keeps controllers and use cases testable with mocked interfaces and avoids constructing infrastructure dependencies throughout the codebase. HTTP status/error formatting remains centralized in the global error handler.
+Awilix wires concrete dependencies in one registry. This keeps controllers and use cases testable with mocked interfaces and avoids constructing infrastructure dependencies throughout the codebase. In practice, the backend leans on several SOLID ideas: single responsibility through layer-focused classes, dependency inversion through interface-driven constructor contracts, and separation of policy from implementation by keeping use cases independent from Express and Mongoose details. HTTP status and error formatting remain centralized in the global error handler.
 
 The normal request path is:
 
@@ -72,6 +72,8 @@ The frontend separates:
 - **Presentation**: router, pages, templates, theme, and Atomic Design components.
 
 Atoms such as badges and buttons are combined into molecules such as `TaskCard` and `TaskForm`; organisms such as lists, boards, statistics, and navigation compose pages. Pages dispatch application actions instead of embedding transport details. Axios attaches access tokens, retries safe GET requests, queues requests during a single refresh attempt, and redirects to login only when refresh fails.
+
+This structure also supports long-term maintainability: feature state stays in Redux slices, transport concerns stay in repositories and interceptors, and presentation components remain replaceable without rewriting domain or application logic.
 
 ### Frontend Architecture Diagram
 
@@ -187,7 +189,7 @@ Pure use-case and repository unit tests do not connect to MongoDB. Route integra
 
 ## Deployment
 
-Docker Compose starts a pinned MongoDB image, the compiled Express server, and an Nginx-served frontend. Nginx proxies REST and WebSocket paths to keep local browser traffic same-origin. Hosted deployments configure the exact frontend origin, backend API URL, database connection, independent JWT secrets, and production environment mode.
+Docker Compose starts a pinned MongoDB image, the compiled Express server, and an Nginx-served frontend. Nginx proxies REST and WebSocket paths to keep local browser traffic same-origin. Hosted deployments configure the exact frontend origin, backend API URL, database connection, independent JWT secrets, and production environment mode. While this repository targets take-home assignment scope rather than massive traffic, its boundaries, CI, tests, typed contracts, and deployment setup are intentionally production-oriented and designed to scale further with infrastructure upgrades.
 
 ## Trade-offs and future improvements
 

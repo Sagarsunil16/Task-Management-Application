@@ -6,7 +6,7 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.x-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Express](https://img.shields.io/badge/Express-5.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
 
-TaskFlow is a production-oriented MERN task manager built for the Mayfair Worktops full-stack take-home assignment. Users can register, authenticate, manage private tasks, filter and sort their workload, monitor dashboard statistics, and move tasks through a real-time Kanban workflow.
+TaskFlow is a production-oriented MERN task manager built for the Mayfair Worktops full-stack take-home assignment. It is designed with clean architecture principles, SOLID-leaning separation of concerns, and deployment-ready workflows so the codebase remains maintainable, testable, and ready to scale further. Users can register, authenticate, manage private tasks, filter and sort their workload, monitor dashboard statistics, and move tasks through a real-time Kanban workflow.
 
 ## Live application
 
@@ -29,8 +29,9 @@ Reviewers can create a fresh account from the live registration page. No shared 
 - Drag-and-drop Kanban board
 - Authenticated Socket.io rooms for real-time task updates
 - Responsive Material UI interface with persistent light and dark themes
+- Clean architecture layering with dependency injection and interface-driven boundaries
 - Joi and Yup validation, structured API errors, request logging, rate limiting, and security headers
-- Swagger/OpenAPI documentation, Docker Compose, seed data, CI, and automated tests
+- Swagger/OpenAPI documentation, Docker Compose, seed data, CI, automated tests, and production-oriented delivery support
 
 ## Technology stack
 
@@ -47,7 +48,7 @@ Reviewers can create a fresh account from the live registration page. No shared 
 
 ## Architecture
 
-The backend follows explicit domain, engine, use-case, controller, repository, and infrastructure boundaries. The frontend separates domain, application, infrastructure, and presentation layers, and presentation components follow the repo's strict `Component.tsx` / `ComponentProps.tsx` / `Component.styled.tsx` structure.
+The backend follows explicit domain, engine, use-case, controller, repository, and infrastructure boundaries. The frontend separates domain, application, infrastructure, and presentation layers, and presentation components follow the repo's strict `Component.tsx` / `ComponentProps.tsx` / `Component.styled.tsx` structure. Together, these choices apply clean architecture ideas and support SOLID-style dependency inversion through interfaces and Awilix-driven dependency injection.
 
 ### High-Level Data Flow
 

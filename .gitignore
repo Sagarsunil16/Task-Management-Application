@@ -37,9 +37,4 @@ coverage/
 *.sln
 *.sw?
 
-# Project Planning Files (Private)
-ACTION_PLAN.md
-SPRINTS.md
-brain.md
-DESIGN-apple.md
 

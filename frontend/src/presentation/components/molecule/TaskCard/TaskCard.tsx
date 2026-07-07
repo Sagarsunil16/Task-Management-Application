@@ -67,22 +67,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onClick, onEdit, onDel
         )}
         
         {/* Placeholder avatar initials */}
-        {!isDone && (
-          <Box sx={{
-            width: 24,
-            height: 24,
-            borderRadius: "50%",
-            backgroundColor: "#b2c5ff", // primary-fixed-dim
-            color: "#001848", // on-primary-fixed
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "10px",
-            fontWeight: 700
-          }}>
-            UN
-          </Box>
-        )}
+
       </FooterBox>
 
       {/* Hover Actions overlay */}

@@ -22,7 +22,7 @@ export const KanbanPage: React.FC<KanbanPageProps> = () => {
   const [deleteTaskItem, setDeleteTaskItem] = useState<ITask | null>(null);
 
   useEffect(() => {
-    dispatch(fetchTasks());
+    dispatch(fetchTasks({}));
   }, [dispatch]);
 
   const handleCreateTask = async (data: CreateTaskDto) => {
@@ -72,7 +72,7 @@ export const KanbanPage: React.FC<KanbanPageProps> = () => {
       </PageHeader>
 
       <Box sx={{ flex: 1, position: "relative", width: "100%", minWidth: 0 }}>
-        {loading && tasks.length === 0 ? (
+        {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%" }}>
             <CircularProgress />
           </Box>

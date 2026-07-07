@@ -106,7 +106,7 @@ export const TasksPage: React.FC<TasksPageProps> = () => {
       <Box sx={{ flex: 1, overflowY: "auto", pb: 4, width: "100%", minWidth: 0 }}>
         <TaskList
           tasks={tasks}
-          isLoading={loading && tasks.length === 0}
+          isLoading={loading}
           currentPage={page}
           pageSize={10}
           totalTasks={totalTasks}

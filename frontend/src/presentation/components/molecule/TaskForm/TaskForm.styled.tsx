@@ -6,13 +6,17 @@ export const StyledDialog = styled(Dialog)({
     backdropFilter: "blur(4px)", // backdrop-blur-sm
   },
   "& .MuiDialog-paper": {
-    width: "100%",
     maxWidth: "42rem", // max-w-2xl
     backgroundColor: "var(--bg-paper)",
     borderRadius: "12px", // rounded-xl
     boxShadow: "0 2px 4px rgba(0,0,0,0.05), 0 12px 24px rgba(0,82,204,0.08), 0 24px 48px rgba(0,0,0,0.05)", // custom-shadow
-    margin: "16px",
+    margin: "12px",
+    width: "calc(100% - 24px)",
     color: "var(--text-primary)",
+    "@media (min-width: 600px)": {
+      margin: "16px",
+      width: "100%",
+    }
   }
 });
 
@@ -20,9 +24,12 @@ export const ModalHeader = styled(Box)({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  padding: "24px 32px", // px-8 py-6
+  padding: "16px 20px",
   borderBottom: "1px solid var(--border-variant)", // border-outline-variant
   backgroundColor: "var(--bg-paper)", // surface-container-lowest
+  "@media (min-width: 600px)": {
+    padding: "24px 32px",
+  }
 });
 
 export const HeaderIconContainer = styled(Box)({
@@ -37,12 +44,17 @@ export const HeaderIconContainer = styled(Box)({
 });
 
 export const ModalBody = styled(Box)({
-  padding: "32px", // px-8 py-8
+  padding: "20px",
   overflowY: "auto",
-  maxHeight: "716px",
+  maxHeight: "calc(100vh - 200px)", // Prevents modal from overflowing viewport on small screens
   display: "flex",
   flexDirection: "column",
-  gap: "32px", // space-y-8
+  gap: "24px",
+  "@media (min-width: 600px)": {
+    padding: "32px",
+    gap: "32px",
+    maxHeight: "716px",
+  }
 });
 
 export const FieldContainer = styled(Box)({
@@ -198,13 +210,17 @@ export const AssigneeSimulated = styled(Box)({
 });
 
 export const ModalFooter = styled(Box)({
-  padding: "24px 32px",
+  padding: "16px 20px",
   borderTop: "1px solid var(--border-variant)",
   display: "flex",
   alignItems: "center",
   justifyContent: "flex-end",
-  gap: "16px", // gap-4
+  gap: "12px",
   backgroundColor: "var(--bg-paper)",
+  "@media (min-width: 600px)": {
+    padding: "24px 32px",
+    gap: "16px",
+  }
 });
 
 export const CancelButton = styled("button")({

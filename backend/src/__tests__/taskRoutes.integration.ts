@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from "@jest/globals";
 
 describe("Task Routes (Integration)", () => {
   let accessToken: string;
+  const futureDueDate = "2030-01-01T00:00:00.000Z";
 
   beforeEach(async () => {
     // Register a user and get the token
@@ -26,6 +27,7 @@ describe("Task Routes (Integration)", () => {
           description: "Integration Desc",
           status: "To Do",
           priority: "High",
+          dueDate: futureDueDate,
         });
 
       expect(res.status).toBe(201);
@@ -49,7 +51,7 @@ describe("Task Routes (Integration)", () => {
       await request(app)
         .post("/api/tasks")
         .set("Authorization", `Bearer ${accessToken}`)
-        .send({ title: "Task 1" });
+        .send({ title: "Task 1", dueDate: futureDueDate });
 
       const res = await request(app)
         .get("/api/tasks")

@@ -211,4 +211,4 @@ This starts MongoDB on `27017`, the backend on `5000`, and the Nginx/frontend co
 
 ## AI assistance disclosure
 
-OpenAI Codex was used for planning, code review, debugging, testing strategy, and documentation. All generated changes were reviewed, tested, and understood by the author, who remains responsible for the implementation and can explain its design in a follow-up interview.
+Antigravity was used to assist with coding and documentation. All generated changes were reviewed, tested, and understood by the author, who remains responsible for the implementation and can explain its design in a follow-up interview.

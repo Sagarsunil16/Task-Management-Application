@@ -42,7 +42,7 @@ export const LoginPage: React.FC<LoginPageProps> = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginRequestDto>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
     defaultValues: {
       email: "",
       password: "",
@@ -141,6 +141,15 @@ export const LoginPage: React.FC<LoginPageProps> = () => {
           )}
         </SubmitButton>
       </FormBox>
+
+      <Box sx={{ mt: 3, p: 2, borderRadius: '8px', bgcolor: 'var(--bg-surface-low)', border: '1px solid var(--border-variant-soft)', textAlign: 'center' }}>
+        <Typography sx={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', mb: 0.5, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          Demo Account
+        </Typography>
+        <Typography sx={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 500 }}>
+          sagar@gmail.com &bull; Sagar123#
+        </Typography>
+      </Box>
 
       <FooterText>
         Don't have an account? <StyledLink to="/register">Create one here</StyledLink>

@@ -19,6 +19,9 @@ import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBullet
 import ViewKanbanOutlinedIcon from "@mui/icons-material/ViewKanbanOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 
 export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
   const navigate = useNavigate();
@@ -57,6 +60,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
         <NavItem active={location.pathname === "/kanban"} onClick={() => handleNavigation("/kanban")}>
           <ViewKanbanOutlinedIcon />
           <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Kanban</Typography>
+        </NavItem>
+
+        <NavItem active={false} sx={{ opacity: 0.5, cursor: "not-allowed", "&:hover": { bgcolor: "transparent" } }}>
+          <AnalyticsOutlinedIcon />
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Analytics (Soon)</Typography>
+        </NavItem>
+
+        <NavItem active={false} sx={{ opacity: 0.5, cursor: "not-allowed", "&:hover": { bgcolor: "transparent" } }}>
+          <CalendarTodayOutlinedIcon />
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Calendar (Soon)</Typography>
+        </NavItem>
+        
+        <NavItem active={false} sx={{ opacity: 0.5, cursor: "not-allowed", "&:hover": { bgcolor: "transparent" } }}>
+          <GroupsOutlinedIcon />
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Team (Soon)</Typography>
         </NavItem>
 
         <NavItem active={location.pathname === "/settings"} onClick={() => handleNavigation("/settings")}>

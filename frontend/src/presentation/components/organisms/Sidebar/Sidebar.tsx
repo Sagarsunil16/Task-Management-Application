@@ -36,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
     <SidebarContainer>
       <LogoArea>
         <Typography variant="h5" sx={{ fontWeight: 700, color: "#003d9b", letterSpacing: "-0.5px" }}>
-          Mayfair Admin
+          TaskFlow
         </Typography>
         <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "rgba(67, 70, 84, 0.6)", textTransform: "uppercase", letterSpacing: "0.1em", mt: 0.5 }}>
           Executive Account

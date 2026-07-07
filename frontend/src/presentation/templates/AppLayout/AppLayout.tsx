@@ -96,7 +96,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <MainContent>
         {/* TopNavBar */}
         <TopBar>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 3, flex: 1 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 3 }, flex: 1 }}>
             <MobileMenuButton aria-label="Open navigation menu" onClick={handleDrawerToggle}>
               <MenuIcon />
             </MobileMenuButton>

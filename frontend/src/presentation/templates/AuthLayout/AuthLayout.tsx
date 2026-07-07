@@ -25,7 +25,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 6 }}>
             <Dataset sx={{ fontSize: 40, color: "#dae2ff" }} />
             <Typography variant="h3" sx={{ color: "#dae2ff", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Mayfair
+              TaskFlow
             </Typography>
           </Box>
           <Typography variant="h2" sx={{ fontWeight: 700, mb: 3, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
@@ -62,7 +62,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
               </Box>
             </Box>
             <Typography sx={{ color: "var(--text-secondary)", fontStyle: "italic", lineHeight: 1.5 }}>
-              "Mayfair transformed how our executive team tracks milestones. The clarity is unparalleled."
+              "TaskFlow transformed how our executive team tracks milestones. The clarity is unparalleled."
             </Typography>
           </GlassCard>
         </Box>
@@ -79,7 +79,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           <Box sx={{ display: { xs: "flex", lg: "none" }, alignItems: "center", gap: 1, justifyContent: "center", mb: 6 }}>
             <Dataset sx={{ fontSize: 32, color: "var(--text-primary)" }} />
             <Typography variant="h4" sx={{ color: "var(--text-primary)", fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Mayfair
+              TaskFlow
             </Typography>
           </Box>
           

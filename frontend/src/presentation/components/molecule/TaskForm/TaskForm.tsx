@@ -51,7 +51,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
     reset,
     formState: { errors },
   } = useForm<CreateTaskDto>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
     defaultValues: {
       title: "",
       description: "",
@@ -106,7 +106,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
               {task ? "Edit Task" : "Create New Task"}
             </Typography>
             <Typography variant="body2" sx={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}>
-              {task ? "Update the details of the task" : "Fill in the details to add a task to Mayfair Admin"}
+              {task ? "Update the details of the task" : "Fill in the details to add a task to TaskFlow"}
             </Typography>
           </Box>
         </Box>

@@ -35,15 +35,12 @@ export const TopBar = styled(Box)(({ theme }) => ({
   }
 }));
 
-export const SearchInputContainer = styled(Box)(({ theme }) => ({
+export const SearchInputContainer = styled(Box)(() => ({
   position: "relative",
   width: "100%",
   maxWidth: "512px", // max-w-lg
-  display: "none",
+  display: "flex",
   alignItems: "center",
-  [theme.breakpoints.up("sm")]: {
-    display: "flex",
-  }
 }));
 
 export const SearchInputBase = styled("input")(() => ({

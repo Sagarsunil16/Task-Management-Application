@@ -10,13 +10,31 @@ export class AuthController {
     private authUseCase: IAuthUseCase
   ) {}
 
-  private getRefreshCookieOptions() {
-    const isProduction = process.env.NODE_ENV === "production";
+  private getRefreshCookieOptions(req: Request) {
+    const forwardedProto = req.headers["x-forwarded-proto"];
+    const requestProtocol = Array.isArray(forwardedProto)
+      ? forwardedProto[0]
+      : forwardedProto || req.protocol;
+    const frontendUrl = process.env.FRONTEND_URL || process.env.CORS_ORIGIN || "";
+    let frontendHost = "";
+
+    if (frontendUrl) {
+      try {
+        frontendHost = new URL(frontendUrl).host;
+      } catch {
+        frontendHost = "";
+      }
+    }
+
+    const requestHost = req.get("host") || "";
+    const isCrossSite = Boolean(frontendHost && requestHost && frontendHost !== requestHost);
+    const isHttps = requestProtocol === "https" || req.secure;
+    const shouldUseCrossSiteCookie = isCrossSite && isHttps;
 
     return {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? "none" as const : "lax" as const,
+      secure: shouldUseCrossSiteCookie,
+      sameSite: shouldUseCrossSiteCookie ? "none" as const : "lax" as const,
     };
   }
 
@@ -25,7 +43,7 @@ export class AuthController {
       const { user, accessToken, refreshToken } = await this.authUseCase.register(req.body);
 
       res.cookie("refreshToken", refreshToken, {
-        ...this.getRefreshCookieOptions(),
+        ...this.getRefreshCookieOptions(req),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -44,7 +62,7 @@ export class AuthController {
       const { user, accessToken, refreshToken } = await this.authUseCase.login(req.body);
 
       res.cookie("refreshToken", refreshToken, {
-        ...this.getRefreshCookieOptions(),
+        ...this.getRefreshCookieOptions(req),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -68,7 +86,7 @@ export class AuthController {
       const { user, accessToken, refreshToken: newRefreshToken } = await this.authUseCase.refresh(refreshToken);
 
       res.cookie("refreshToken", newRefreshToken, {
-        ...this.getRefreshCookieOptions(),
+        ...this.getRefreshCookieOptions(req),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -90,7 +108,7 @@ export class AuthController {
       }
 
       res.clearCookie("refreshToken", {
-        ...this.getRefreshCookieOptions(),
+        ...this.getRefreshCookieOptions(req),
       });
 
       res.status(200).json({
@@ -132,7 +150,7 @@ export class AuthController {
       if (authError) return next(authError);
       try {
         await this.authUseCase.deleteAccount(String(req.user!._id));
-        res.clearCookie("refreshToken", this.getRefreshCookieOptions());
+        res.clearCookie("refreshToken", this.getRefreshCookieOptions(req));
         res.status(200).json({ status: true, message: "Account deleted successfully", data: null });
       } catch (error) {
         next(error);

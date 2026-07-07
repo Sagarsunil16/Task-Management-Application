@@ -52,7 +52,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CreateTaskDto>({
     resolver: yupResolver(schema) as any,
     defaultValues: {
@@ -86,7 +86,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
     }
   }, [open, task, reset, initialStatus]);
 
-  const handleFormSubmit = (data: CreateTaskDto) => {
+  const isFormBusy = Boolean(isLoading || isSubmitting);
+
+  const handleFormSubmit = async (data: CreateTaskDto) => {
+    if (isFormBusy) return;
+
     const formattedData: CreateTaskDto = {
       ...data,
       title: data.title.trim(),
@@ -95,11 +99,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
         : undefined,
     };
     
-    onSubmit(formattedData);
+    await onSubmit(formattedData);
   };
 
   return (
-    <StyledDialog open={open} onClose={isLoading ? undefined : onClose} maxWidth={false}>
+    <StyledDialog open={open} onClose={isFormBusy ? undefined : onClose} maxWidth={false}>
       <ModalHeader>
         <Box sx={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <HeaderIconContainer>
@@ -114,7 +118,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
             </Typography>
           </Box>
         </Box>
-        <IconButton aria-label="Close task form" onClick={onClose} disabled={isLoading} sx={{ color: "var(--text-secondary)", "&:hover": { bgcolor: "var(--hover-bg)" } }}>
+        <IconButton aria-label="Close task form" onClick={onClose} disabled={isFormBusy} sx={{ color: "var(--text-secondary)", "&:hover": { bgcolor: "var(--hover-bg)" } }}>
           <CloseIcon />
         </IconButton>
       </ModalHeader>
@@ -131,7 +135,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                   {...field}
                   id="task-title"
                   placeholder="e.g. Q4 Financial Audit Report"
-                  disabled={isLoading}
+                  disabled={isFormBusy}
                   hasError={!!errors.title}
                 />
                 {errors.title && <ErrorText>{errors.title.message}</ErrorText>}
@@ -150,7 +154,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                     theme="snow"
                     value={field.value}
                     onChange={field.onChange}
-                    readOnly={isLoading}
+                    readOnly={isFormBusy}
                     placeholder="Describe the scope and requirements of this task..."
                   />
                 </RichTextContainer>
@@ -167,9 +171,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                 <FieldContainer>
                   <FieldLabel>Priority</FieldLabel>
                   <PriorityContainer>
-                    <PriorityButton type="button" selected={field.value === TaskPriority.LOW} onClick={() => field.onChange(TaskPriority.LOW)}>Low</PriorityButton>
-                    <PriorityButton type="button" selected={field.value === TaskPriority.MEDIUM} onClick={() => field.onChange(TaskPriority.MEDIUM)}>Medium</PriorityButton>
-                    <PriorityButton type="button" selected={field.value === TaskPriority.HIGH} onClick={() => field.onChange(TaskPriority.HIGH)}>High</PriorityButton>
+                    <PriorityButton type="button" selected={field.value === TaskPriority.LOW} onClick={() => field.onChange(TaskPriority.LOW)} disabled={isFormBusy}>Low</PriorityButton>
+                    <PriorityButton type="button" selected={field.value === TaskPriority.MEDIUM} onClick={() => field.onChange(TaskPriority.MEDIUM)} disabled={isFormBusy}>Medium</PriorityButton>
+                    <PriorityButton type="button" selected={field.value === TaskPriority.HIGH} onClick={() => field.onChange(TaskPriority.HIGH)} disabled={isFormBusy}>High</PriorityButton>
                   </PriorityContainer>
                   {errors.priority && <ErrorText>{errors.priority.message}</ErrorText>}
                 </FieldContainer>
@@ -183,7 +187,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                 <FieldContainer>
                   <FieldLabel htmlFor="task-status">Status</FieldLabel>
                   <StyledSelectWrapper>
-                    <StyledSelect {...field} id="task-status" disabled={isLoading}>
+                    <StyledSelect {...field} id="task-status" disabled={isFormBusy}>
                       {Object.values(TaskStatus).map((status) => (
                         <option key={status} value={status}>{status}</option>
                       ))}
@@ -209,7 +213,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                       id="task-due-date"
                       type="date"
                       min={dayjs().format("YYYY-MM-DD")}
-                      disabled={isLoading}
+                      disabled={isFormBusy}
                       hasError={!!errors.dueDate}
                       style={{ paddingRight: "16px" }}
                     />
@@ -222,11 +226,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
         </ModalBody>
 
         <ModalFooter>
-          <CancelButton type="button" onClick={onClose} disabled={isLoading}>
+          <CancelButton type="button" onClick={onClose} disabled={isFormBusy}>
             Cancel
           </CancelButton>
-          <CreateButton type="submit" disabled={isLoading}>
-            {isLoading ? "Saving..." : task ? "Update Task" : "Create Task"}
+          <CreateButton type="submit" disabled={isFormBusy}>
+            {isFormBusy ? "Saving..." : task ? "Update Task" : "Create Task"}
           </CreateButton>
         </ModalFooter>
       </form>

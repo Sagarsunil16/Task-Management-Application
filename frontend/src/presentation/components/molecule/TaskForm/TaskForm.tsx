@@ -215,7 +215,6 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                       min={dayjs().format("YYYY-MM-DD")}
                       disabled={isFormBusy}
                       hasError={!!errors.dueDate}
-                      style={{ paddingRight: "16px" }}
                     />
                   </Box>
                   {errors.dueDate && <ErrorText>{errors.dueDate.message}</ErrorText>}

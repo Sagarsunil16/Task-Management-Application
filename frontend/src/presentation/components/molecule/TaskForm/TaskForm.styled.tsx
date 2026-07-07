@@ -74,6 +74,8 @@ export const FieldLabel = styled("label")({
 
 export const StyledInput = styled("input")<{ hasError?: boolean }>(({ hasError }) => ({
   width: "100%",
+  boxSizing: "border-box",
+  minWidth: 0,
   padding: "12px 16px", // px-4 py-3
   borderRadius: "8px", // rounded-lg
   border: `1px solid ${hasError ? "#ba1a1a" : "var(--border-variant)"}`,
@@ -89,6 +91,23 @@ export const StyledInput = styled("input")<{ hasError?: boolean }>(({ hasError }
   "&:focus": {
     borderColor: hasError ? "#ba1a1a" : "#0052cc", // focus:border-primary-container
     boxShadow: `0 0 0 2px ${hasError ? "rgba(186, 26, 26, 0.2)" : "rgba(0, 82, 204, 0.2)"}`,
+  },
+  "&[type='date']": {
+    appearance: "none",
+    WebkitAppearance: "none",
+    minHeight: "48px",
+    lineHeight: 1.5,
+    paddingRight: "16px",
+  },
+  "&[type='date']::-webkit-calendar-picker-indicator": {
+    marginLeft: "8px",
+    opacity: 0.85,
+  },
+  "@media (max-width: 480px)": {
+    "&[type='date']": {
+      fontSize: "15px",
+      padding: "12px",
+    },
   },
 }));
 

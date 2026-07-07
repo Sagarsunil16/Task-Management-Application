@@ -14,11 +14,13 @@ describe("TaskRepository dashboard statistics", () => {
   it("counts only the user's unfinished past-due tasks as overdue", async () => {
     jest.spyOn(TaskModel, "aggregate")
       .mockResolvedValueOnce([{ _id: TaskStatus.TODO, count: 2 }] as never)
-      .mockResolvedValueOnce([] as never);
+      .mockResolvedValueOnce([] as never)
+      .mockResolvedValue([] as never);
 
     const countDocuments = jest.spyOn(TaskModel, "countDocuments")
       .mockResolvedValueOnce(3 as never)
-      .mockResolvedValueOnce(2 as never);
+      .mockResolvedValueOnce(2 as never)
+      .mockResolvedValue(0 as never);
 
     const lean = jest.fn(async (): Promise<ITask[]> => []);
     const limit = jest.fn().mockReturnValue({ lean });

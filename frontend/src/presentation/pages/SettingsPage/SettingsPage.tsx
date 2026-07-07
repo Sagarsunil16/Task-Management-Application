@@ -35,11 +35,25 @@ import AuthRepository from "@/infrastructure/repositories/auth/AuthRepository";
 import type ChangePasswordRequestDto from "@/infrastructure/repositories/auth/dtos/ChangePasswordRequestDto";
 import type { AxiosError } from "axios";
 
+const profileSchema = yup.object().shape({
+  name: yup
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(50, "Name must not exceed 50 characters")
+    .required("Name is required"),
+});
+
 const passwordSchema = yup.object().shape({
-  currentPassword: yup.string().required("Current password is required"),
+  currentPassword: yup
+    .string()
+    .required("Current password is required")
+    .test("current-not-blank", "Current password cannot be empty or spaces only", (value) => !!value?.trim()),
   newPassword: yup.string()
+    .required("New password is required")
+    .test("new-not-blank", "New password cannot be empty or spaces only", (value) => !!value?.trim())
     .min(8, "Password must be at least 8 characters")
-    .required("New password is required"),
+    .notOneOf([yup.ref("currentPassword")], "New password must be different from current password"),
   confirmPassword: yup.string()
     .oneOf([yup.ref('newPassword')], "Passwords must match")
     .required("Confirm password is required"),
@@ -64,13 +78,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
-  const { register: registerProfile, handleSubmit: handleSubmitProfile, formState: { isSubmitting: isSubmittingProfile } } = useForm<{name: string}>({
+  const { register: registerProfile, handleSubmit: handleSubmitProfile, formState: { errors: profileErrors, isSubmitting: isSubmittingProfile } } = useForm<{name: string}>({
+    resolver: yupResolver(profileSchema) as any,
     defaultValues: { name: user?.name || "" }
   });
 
   const onSubmitProfile = async (data: {name: string}) => {
     try {
-      const updatedUser = await AuthRepository.updateProfile(data.name);
+      const updatedUser = await AuthRepository.updateProfile(data.name.trim());
       dispatch(updateUser(updatedUser));
       toast.success("Profile updated successfully!");
     } catch (error: unknown) {
@@ -80,7 +95,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
 
   const onSubmitPassword = async (data: ChangePasswordRequestDto) => {
     try {
-      await AuthRepository.changePassword(data);
+      await AuthRepository.changePassword({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      });
       toast.success("Password changed successfully!");
       resetPassword();
     } catch (error: unknown) {
@@ -138,7 +157,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
               </Box>
               <FormGroup>
                 <Label htmlFor="profile-name">Full Name</Label>
-                <InputField id="profile-name" {...registerProfile("name")} placeholder="Your full name" />
+                <InputField id="profile-name" {...registerProfile("name")} placeholder="Your full name" hasError={!!profileErrors.name} />
+                {profileErrors.name && <ErrorText>{profileErrors.name.message}</ErrorText>}
               </FormGroup>
               <FormGroup>
                 <Label htmlFor="profile-email">Email Address</Label>

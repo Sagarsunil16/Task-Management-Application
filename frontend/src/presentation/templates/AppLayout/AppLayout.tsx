@@ -41,6 +41,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const { user } = useSelector((state: RootState) => state.auth);
   const initialMount = useRef(true);
   const { mode, toggleTheme } = useGetTheme();
+  const isTasksPage = location.pathname === "/tasks";
   
   // Initialize socket connection on app mount (inside protected layout)
   useSocket();
@@ -50,21 +51,35 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   };
 
   useEffect(() => {
+    if (!isTasksPage) {
+      return;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const search = params.get("search") || "";
+    setSearchQuery(search);
+  }, [isTasksPage, location.search]);
+
+  useEffect(() => {
     if (initialMount.current) {
       initialMount.current = false;
+      return;
+    }
+
+    if (!isTasksPage) {
       return;
     }
 
     const handler = setTimeout(() => {
       if (searchQuery.trim()) {
         navigate(`/tasks?search=${encodeURIComponent(searchQuery.trim())}`);
-      } else if (location.pathname === "/tasks") {
+      } else {
         navigate(`/tasks`);
       }
     }, 400);
 
     return () => clearTimeout(handler);
-  }, [searchQuery, navigate, location.pathname]);
+  }, [searchQuery, navigate, isTasksPage]);
 
   const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -134,13 +149,16 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 <NotificationBadge />
               </NotificationButton>
 
-              <ProfileGroup>
+              <ProfileGroup 
+                onClick={() => navigate('/settings')} 
+                sx={{ cursor: 'pointer', '&:hover': { opacity: 0.8 } }}
+              >
                 <Box sx={{ textAlign: "right", display: { xs: "none", sm: "block" } }}>
                   <Typography sx={{ fontSize: "14px", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
                     {user?.name || "Director"}
                   </Typography>
                   <Typography sx={{ fontSize: "10px", fontWeight: 700, color: "var(--text-outline)", textTransform: "uppercase", letterSpacing: "-0.05em" }}>
-                    Premium Plan
+                    Workspace Member
                   </Typography>
                 </Box>
                 <ProfileAvatar className="profile-avatar">

@@ -193,22 +193,6 @@ export const SelectIconWrapper = styled(Box)({
   alignItems: "center",
 });
 
-export const AssigneeSimulated = styled(Box)({
-  display: "flex",
-  alignItems: "center",
-  gap: "12px", // gap-3
-  width: "100%",
-  padding: "10px 16px", // py-2.5 px-4
-  borderRadius: "8px",
-  border: "1px solid var(--border-variant)",
-  backgroundColor: "var(--bg-default)",
-  cursor: "pointer",
-  transition: "all 0.2s ease",
-  "&:hover": {
-    borderColor: "#0052cc",
-  },
-});
-
 export const ModalFooter = styled(Box)({
   padding: "16px 20px",
   borderTop: "1px solid var(--border-variant)",

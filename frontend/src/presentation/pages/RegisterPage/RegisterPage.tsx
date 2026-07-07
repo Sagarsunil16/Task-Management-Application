@@ -33,9 +33,13 @@ import ArrowForward from "@mui/icons-material/ArrowForward";
 import { CircularProgress, Box, Checkbox, Typography } from "@mui/material";
 
 const schema: yup.ObjectSchema<RegisterRequestDto> = yup.object({
-  name: yup.string().required("Name is required"),
-  email: yup.string().email("Invalid email").required("Email is required"),
-  password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
+  name: yup.string().trim().min(2, "Name must be at least 2 characters").max(50, "Name must not exceed 50 characters").required("Name is required"),
+  email: yup.string().trim().email("Invalid email").required("Email is required"),
+  password: yup
+    .string()
+    .required("Password is required")
+    .test("not-blank", "Password cannot be empty or spaces only", (value) => !!value?.trim())
+    .min(6, "Password must be at least 6 characters"),
   terms: yup.boolean().oneOf([true], "You must accept the terms").required(),
 });
 
@@ -45,7 +49,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterRequestDto>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
     defaultValues: {
       name: "",
       email: "",
@@ -62,7 +66,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = () => {
   const onSubmit = async (data: RegisterRequestDto) => {
     setIsLoading(true);
     try {
-      const response = await AuthRepository.register(data);
+      const response = await AuthRepository.register({
+        ...data,
+        name: data.name.trim(),
+        email: data.email.trim(),
+      });
       dispatch(
         setCredentials({
           user: response.user,

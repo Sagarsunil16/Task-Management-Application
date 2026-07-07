@@ -6,7 +6,7 @@ import {
   RichTextContainer,
   TwoColumnGrid, PriorityContainer, PriorityButton,
   StyledSelectWrapper, StyledSelect, SelectIconWrapper,
-  AssigneeSimulated, ModalFooter, CancelButton, CreateButton
+  ModalFooter, CancelButton, CreateButton
 } from "./TaskForm.styled";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -17,8 +17,6 @@ import CloseIcon from "@mui/icons-material/Close";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import SearchIcon from "@mui/icons-material/Search";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { TaskStatus } from "@/domain/task/enums/TaskStatus";
 import { TaskPriority } from "@/domain/task/enums/TaskPriority";
 import type { CreateTaskDto } from "@/infrastructure/repositories/task/dtos/CreateTaskDto";
@@ -27,13 +25,18 @@ import dayjs from "dayjs";
 export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmit, isLoading, initialStatus }) => {
   const schema = React.useMemo(() => {
     return yup.object().shape({
-      title: yup.string().required("Title is required").max(100, "Title must be at most 100 characters"),
+      title: yup
+        .string()
+        .trim()
+        .min(3, "Title must be at least 3 characters")
+        .max(100, "Title must be at most 100 characters")
+        .required("Title is required"),
       description: yup.string().max(2000, "Description is too long"),
       status: yup.mixed<TaskStatus>().oneOf(Object.values(TaskStatus)).required("Status is required"),
       priority: yup.mixed<TaskPriority>().oneOf(Object.values(TaskPriority)).required("Priority is required"),
       dueDate: yup
         .string()
-        .optional()
+        .required("Due date is required")
         .test("not-in-past", "Due date cannot be in the past", (value) => {
           if (!value) return true;
           // If editing and the date is the same as before, allow it
@@ -86,6 +89,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
   const handleFormSubmit = (data: CreateTaskDto) => {
     const formattedData: CreateTaskDto = {
       ...data,
+      title: data.title.trim(),
       dueDate: data.dueDate && !Number.isNaN(new Date(data.dueDate).getTime())
         ? new Date(data.dueDate).toISOString()
         : undefined,
@@ -193,24 +197,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
               )}
             />
 
-            <FieldContainer>
-              <FieldLabel>Assignee</FieldLabel>
-              <AssigneeSimulated>
-                <Box sx={{ width: 28, height: 28, borderRadius: "50%", bgcolor: "var(--bg-surface-high)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Typography variant="caption" sx={{ fontWeight: "bold", color: "var(--text-secondary)" }}>UN</Typography>
-                </Box>
-                <Typography variant="body2" sx={{ flex: 1, color: "var(--text-primary)", fontFamily: "'Inter', sans-serif" }}>Unassigned</Typography>
-                <SearchIcon sx={{ color: "var(--text-outline)" }} />
-              </AssigneeSimulated>
-            </FieldContainer>
-
             <Controller
               name="dueDate"
               control={control}
               render={({ field }) => (
                 <FieldContainer>
-              <FieldLabel htmlFor="task-due-date">Due Date</FieldLabel>
-                  <StyledSelectWrapper>
+                  <FieldLabel htmlFor="task-due-date">Due Date</FieldLabel>
+                  <Box>
                     <StyledInput
                       {...field}
                       id="task-due-date"
@@ -218,12 +211,9 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, task, onClose, onSubmi
                       min={dayjs().format("YYYY-MM-DD")}
                       disabled={isLoading}
                       hasError={!!errors.dueDate}
-                      style={{ paddingRight: "40px" }} // make room for calendar icon
+                      style={{ paddingRight: "16px" }}
                     />
-                    <SelectIconWrapper>
-                      <CalendarTodayIcon fontSize="small" />
-                    </SelectIconWrapper>
-                  </StyledSelectWrapper>
+                  </Box>
                   {errors.dueDate && <ErrorText>{errors.dueDate.message}</ErrorText>}
                 </FieldContainer>
               )}

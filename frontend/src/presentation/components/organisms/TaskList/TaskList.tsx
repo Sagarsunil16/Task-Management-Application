@@ -29,6 +29,10 @@ import { htmlToPlainText } from "@/utils/htmlText";
 export const TaskList: React.FC<TaskListProps> = ({
   tasks,
   isLoading,
+  currentPage = 1,
+  pageSize,
+  totalTasks,
+  onPageChange,
   onEditTask,
   onDeleteTask,
 }) => {
@@ -42,10 +46,11 @@ export const TaskList: React.FC<TaskListProps> = ({
     );
   }
 
+
   if (!tasks.length) {
     return (
       <Box sx={{ p: 8, textAlign: "center" }}>
-        <Typography sx={{ color: "#737685", fontSize: "14px" }}>
+        <Typography sx={{ color: "var(--text-outline)", fontSize: "14px" }}>
           No tasks found. Create one to get started!
         </Typography>
       </Box>
@@ -75,6 +80,13 @@ export const TaskList: React.FC<TaskListProps> = ({
   const getStatusLabel = (status: string) => {
     return status.replace("_", " ");
   };
+
+  const effectiveTotalTasks = totalTasks ?? tasks.length;
+  const effectivePageSize = pageSize ?? tasks.length ?? 1;
+  const startIndex = effectiveTotalTasks === 0 ? 0 : (currentPage - 1) * effectivePageSize + 1;
+  const endIndex = Math.min((currentPage - 1) * effectivePageSize + tasks.length, effectiveTotalTasks);
+  const totalPages = Math.max(1, Math.ceil(effectiveTotalTasks / effectivePageSize));
+  const hasPaginationControls = typeof onPageChange === "function" && effectiveTotalTasks > effectivePageSize;
 
   return (
     <TableContainer>
@@ -137,10 +149,10 @@ export const TaskList: React.FC<TaskListProps> = ({
                 <CustomTableCell>
                   <Typography sx={{ 
                     fontSize: "14px", 
-                    fontWeight: 500, 
-                    color: isDone ? "rgba(67, 70, 84, 0.6)" : "#434654" 
-                  }}>
-                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "No due date"}
+                    fontWeight: 500,
+                    color: isDone ? "var(--text-outline)" : "var(--text-secondary)",
+                    textDecoration: isDone ? "line-through" : "none",
+                  }}>{task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "No due date"}
                   </Typography>
                 </CustomTableCell>
                 
@@ -176,20 +188,35 @@ export const TaskList: React.FC<TaskListProps> = ({
       </Box>
 
       <FooterSection>
-        <Typography sx={{ fontSize: "14px", color: "#434654" }}>
-          Showing <Box component="span" sx={{ fontWeight: 700, color: "#051a3e" }}>1</Box> to <Box component="span" sx={{ fontWeight: 700, color: "#051a3e" }}>{tasks.length}</Box> of <Box component="span" sx={{ fontWeight: 700, color: "#051a3e" }}>{tasks.length}</Box> tasks
+        <Typography sx={{ fontSize: "14px", color: "var(--text-secondary)" }}>
+          Showing <Box component="span" sx={{ fontWeight: 700, color: "var(--text-primary)" }}>{startIndex}</Box> to <Box component="span" sx={{ fontWeight: 700, color: "var(--text-primary)" }}>{endIndex}</Box> of <Box component="span" sx={{ fontWeight: 700, color: "var(--text-primary)" }}>{effectiveTotalTasks}</Box> tasks
         </Typography>
-        <Box sx={{ display: "flex", gap: "6px", alignItems: "center" }}>
-          <button aria-label="Previous page" disabled style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", border: "1px solid #c3c6d6", color: "#737685", backgroundColor: "transparent", opacity: 0.3 }}>
-            <ChevronLeftIcon />
-          </button>
-          <button aria-label="Page 1" style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", backgroundColor: "#003d9b", color: "#ffffff", fontWeight: 700, fontSize: "14px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 61, 155, 0.2)" }}>
-            1
-          </button>
-          <button aria-label="Next page" disabled style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", border: "1px solid #c3c6d6", color: "#737685", backgroundColor: "transparent", opacity: 0.3 }}>
-            <ChevronRightIcon />
-          </button>
-        </Box>
+        {hasPaginationControls && (
+          <Box sx={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <button
+              aria-label="Previous page"
+              disabled={currentPage <= 1}
+              onClick={() => onPageChange(currentPage - 1)}
+              style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", border: "1px solid var(--border-variant)", color: "var(--text-outline)", backgroundColor: "transparent", opacity: currentPage <= 1 ? 0.3 : 1, cursor: currentPage <= 1 ? "not-allowed" : "pointer" }}
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              aria-label={`Page ${currentPage} of ${totalPages}`}
+              style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", backgroundColor: "#003d9b", color: "#ffffff", fontWeight: 700, fontSize: "14px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 61, 155, 0.2)" }}
+            >
+              {currentPage}
+            </button>
+            <button
+              aria-label="Next page"
+              disabled={currentPage >= totalPages}
+              onClick={() => onPageChange(currentPage + 1)}
+              style={{ width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", border: "1px solid var(--border-variant)", color: "var(--text-outline)", backgroundColor: "transparent", opacity: currentPage >= totalPages ? 0.3 : 1, cursor: currentPage >= totalPages ? "not-allowed" : "pointer" }}
+            >
+              <ChevronRightIcon />
+            </button>
+          </Box>
+        )}
       </FooterSection>
     </TableContainer>
   );

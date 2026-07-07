@@ -107,6 +107,10 @@ export const TasksPage: React.FC<TasksPageProps> = () => {
         <TaskList
           tasks={tasks}
           isLoading={loading && tasks.length === 0}
+          currentPage={page}
+          pageSize={10}
+          totalTasks={totalTasks}
+          onPageChange={setPage}
           onEditTask={setEditTask}
           onDeleteTask={setDeleteTaskItem}
         />

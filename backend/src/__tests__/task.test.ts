@@ -42,14 +42,16 @@ describe("TaskUseCase", () => {
 
   describe("createTask", () => {
     it("should successfully create a task", async () => {
+      const dueDate = new Date("2030-01-01T00:00:00.000Z");
       const taskData = {
         title: "Test Task",
         description: "Test Desc",
         status: TaskStatus.TODO,
         priority: TaskPriority.MEDIUM,
+        dueDate: dueDate.toISOString(),
       };
 
-      const expectedTask: ITask = { _id: "1", ...taskData, userId: "user1" };
+      const expectedTask: ITask = { _id: "1", ...taskData, dueDate, userId: "user1" };
       taskEngineMock.create.mockResolvedValue(expectedTask);
 
       const result = await taskUseCase.createTask(taskData, mockUser);

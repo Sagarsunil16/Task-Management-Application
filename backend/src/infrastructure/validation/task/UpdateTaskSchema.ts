@@ -3,7 +3,7 @@ import { TaskStatus } from "../../../domain/enums/TaskStatus";
 import { TaskPriority } from "../../../domain/enums/TaskPriority";
 
 export const UpdateTaskSchema = Joi.object({
-  title: Joi.string().min(3).max(100).optional(),
+  title: Joi.string().trim().min(3).max(100).optional(),
   description: Joi.string().max(1000).allow("").optional(),
   status: Joi.string()
     .valid(...Object.values(TaskStatus))

@@ -10,8 +10,17 @@ export const RegisterSchema = Joi.object({
     "string.empty": "Email is required",
     "string.email": "Please provide a valid email address",
   }),
-  password: Joi.string().min(6).required().messages({
-    "string.empty": "Password is required",
-    "string.min": "Password must be at least 6 characters",
-  })
+  password: Joi.string()
+    .min(6)
+    .required()
+    .custom((value, helpers) => {
+      if (!value.trim()) {
+        return helpers.error("string.empty");
+      }
+      return value;
+    })
+    .messages({
+      "string.empty": "Password is required",
+      "string.min": "Password must be at least 6 characters",
+    })
 });

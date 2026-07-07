@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach } from "@jest/globals";
 
 process.env.NODE_ENV = "test";
+process.env.JWT_SECRET ||= "test_access_token_secret_not_for_production";
+process.env.JWT_REFRESH_SECRET ||= "test_refresh_token_secret_not_for_production";
+process.env.CORS_ORIGIN ||= "http://localhost:5173";
 
 beforeAll(async () => {
   const mongoUri = process.env.MONGO_URI_TEST;

@@ -11,9 +11,17 @@ import {
   Label,
   InputField,
   PrimaryButton,
-  ErrorText
+  ErrorText,
+  SettingsLayout,
+  SettingsSidebar,
+  SettingsNavButton,
+  SettingsContentArea
 } from "./SettingsPage.styled";
 import { Box, Typography, Switch, Avatar, Button, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
+import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
+import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { useSelector, useDispatch } from "react-redux";
 import { useState } from "react";
 import type { RootState } from "@/application/store";
@@ -49,9 +57,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
   
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'security' | 'danger'>('profile');
 
   const { register: registerPassword, handleSubmit: handleSubmitPassword, reset: resetPassword, formState: { errors: passwordErrors, isSubmitting: isSubmittingPassword } } = useForm<ChangePasswordRequestDto>({
-    resolver: yupResolver(passwordSchema),
+    resolver: yupResolver(passwordSchema) as any,
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
@@ -98,101 +107,128 @@ export const SettingsPage: React.FC<SettingsPageProps> = () => {
         <PageTitle>Settings</PageTitle>
       </PageHeader>
 
-      <Box sx={{ flex: 1, overflowY: "auto", px: { xs: 2, md: 3 }, pb: 4, maxWidth: "800px", width: "100%", margin: "0 auto" }}>
-        
-        <SettingsForm onSubmit={handleSubmitProfile(onSubmitProfile)}>
-          <SectionTitle>Profile Information</SectionTitle>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 2 }}>
-            <Avatar sx={{ width: 80, height: 80, bgcolor: '#003d9b', fontSize: '32px' }}>
-              {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-            </Avatar>
-          </Box>
-          <FormGroup>
-            <Label htmlFor="profile-name">Full Name</Label>
-            <InputField id="profile-name" {...registerProfile("name")} placeholder="Your full name" />
-          </FormGroup>
-          <FormGroup>
-            <Label htmlFor="profile-email">Email Address</Label>
-            <InputField id="profile-email" defaultValue={user?.email || ""} disabled placeholder="Your email address" sx={{ opacity: 0.7, cursor: "not-allowed" }} />
-          </FormGroup>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-             <PrimaryButton type="submit" variant="contained" disabled={isSubmittingProfile}>
-               {isSubmittingProfile ? <CircularProgress size={24} color="inherit" /> : "Save Changes"}
-             </PrimaryButton>
-          </Box>
-        </SettingsForm>
-
-        <SettingsSection>
-          <SectionTitle>Preferences</SectionTitle>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Box>
-                <Typography sx={{ fontWeight: 600, color: "var(--text-primary)", fontSize: "15px" }}>Dark Mode</Typography>
-                <Typography sx={{ fontSize: "13px", color: "var(--text-secondary)", mt: 0.5 }}>Toggle dark mode appearance</Typography>
-              </Box>
-              <Switch color="primary" checked={mode === "dark"} onChange={toggleTheme} />
-            </Box>
-          </Box>
-        </SettingsSection>
-
-        <SettingsForm onSubmit={handleSubmitPassword(onSubmitPassword)}>
-          <SectionTitle>Change Password</SectionTitle>
-          <FormGroup>
-            <Label htmlFor="current-password">Current Password</Label>
-            <InputField 
-              id="current-password"
-              type="password"
-              placeholder="Enter current password" 
-              {...registerPassword("currentPassword")}
-              hasError={!!passwordErrors.currentPassword}
-            />
-            {passwordErrors.currentPassword && <ErrorText>{passwordErrors.currentPassword.message}</ErrorText>}
-          </FormGroup>
-          <FormGroup>
-            <Label htmlFor="new-password">New Password</Label>
-            <InputField 
-              id="new-password"
-              type="password"
-              placeholder="Enter new password" 
-              {...registerPassword("newPassword")}
-              hasError={!!passwordErrors.newPassword}
-            />
-            {passwordErrors.newPassword && <ErrorText>{passwordErrors.newPassword.message}</ErrorText>}
-          </FormGroup>
-          <FormGroup>
-            <Label htmlFor="confirm-password">Confirm New Password</Label>
-            <InputField 
-              id="confirm-password"
-              type="password"
-              placeholder="Confirm new password" 
-              {...registerPassword("confirmPassword")}
-              hasError={!!passwordErrors.confirmPassword}
-            />
-            {passwordErrors.confirmPassword && <ErrorText>{passwordErrors.confirmPassword.message}</ErrorText>}
-          </FormGroup>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 2 }}>
-             <PrimaryButton type="submit" variant="contained" disabled={isSubmittingPassword}>
-               {isSubmittingPassword ? <CircularProgress size={24} color="inherit" /> : "Update Password"}
-             </PrimaryButton>
-          </Box>
-        </SettingsForm>
-
-        <SettingsSection sx={{ borderColor: 'rgba(211, 47, 47, 0.3)' }}>
-          <SectionTitle sx={{ color: '#d32f2f', borderBottomColor: 'rgba(211, 47, 47, 0.2)' }}>Danger Zone</SectionTitle>
-          <Typography sx={{ fontSize: "14px", color: "#434654", mb: 2 }}>
-            Once you delete your account, there is no going back. Please be certain.
-          </Typography>
-          <Button 
-            variant="outlined" 
-            color="error" 
-            sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
-            onClick={() => setIsDeleteDialogOpen(true)}
+      <SettingsLayout>
+        <SettingsSidebar>
+          <SettingsNavButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')}>
+            <PersonOutlinedIcon /> Profile
+          </SettingsNavButton>
+          <SettingsNavButton active={activeTab === 'preferences'} onClick={() => setActiveTab('preferences')}>
+            <PaletteOutlinedIcon /> Preferences
+          </SettingsNavButton>
+          <SettingsNavButton active={activeTab === 'security'} onClick={() => setActiveTab('security')}>
+            <SecurityOutlinedIcon /> Security
+          </SettingsNavButton>
+          <SettingsNavButton 
+            active={activeTab === 'danger'} 
+            onClick={() => setActiveTab('danger')}
+            style={activeTab === 'danger' ? { color: '#ba1a1a', backgroundColor: 'rgba(186, 26, 26, 0.08)' } : {}}
           >
-            Delete Account
-          </Button>
-        </SettingsSection>
+            <WarningAmberOutlinedIcon /> Danger Zone
+          </SettingsNavButton>
+        </SettingsSidebar>
 
-      </Box>
+        <SettingsContentArea>
+          {activeTab === 'profile' && (
+            <SettingsForm onSubmit={handleSubmitProfile(onSubmitProfile)}>
+              <SectionTitle>Profile Information</SectionTitle>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 2 }}>
+                <Avatar sx={{ width: 80, height: 80, bgcolor: '#003d9b', fontSize: '32px' }}>
+                  {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                </Avatar>
+              </Box>
+              <FormGroup>
+                <Label htmlFor="profile-name">Full Name</Label>
+                <InputField id="profile-name" {...registerProfile("name")} placeholder="Your full name" />
+              </FormGroup>
+              <FormGroup>
+                <Label htmlFor="profile-email">Email Address</Label>
+                <InputField id="profile-email" defaultValue={user?.email || ""} disabled placeholder="Your email address" sx={{ opacity: 0.7, cursor: "not-allowed" }} />
+              </FormGroup>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                 <PrimaryButton type="submit" variant="contained" disabled={isSubmittingProfile}>
+                   {isSubmittingProfile ? <CircularProgress size={24} color="inherit" /> : "Save Changes"}
+                 </PrimaryButton>
+              </Box>
+            </SettingsForm>
+          )}
+
+          {activeTab === 'preferences' && (
+            <SettingsSection>
+              <SectionTitle>Preferences</SectionTitle>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Box>
+                    <Typography sx={{ fontWeight: 600, color: "var(--text-primary)", fontSize: "15px" }}>Dark Mode</Typography>
+                    <Typography sx={{ fontSize: "13px", color: "var(--text-secondary)", mt: 0.5 }}>Toggle dark mode appearance</Typography>
+                  </Box>
+                  <Switch color="primary" checked={mode === "dark"} onChange={toggleTheme} />
+                </Box>
+              </Box>
+            </SettingsSection>
+          )}
+
+          {activeTab === 'security' && (
+            <SettingsForm onSubmit={handleSubmitPassword(onSubmitPassword)}>
+              <SectionTitle>Change Password</SectionTitle>
+              <FormGroup>
+                <Label htmlFor="current-password">Current Password</Label>
+                <InputField 
+                  id="current-password"
+                  type="password"
+                  placeholder="Enter current password" 
+                  {...registerPassword("currentPassword")}
+                  hasError={!!passwordErrors.currentPassword}
+                />
+                {passwordErrors.currentPassword && <ErrorText>{passwordErrors.currentPassword.message}</ErrorText>}
+              </FormGroup>
+              <FormGroup>
+                <Label htmlFor="new-password">New Password</Label>
+                <InputField 
+                  id="new-password"
+                  type="password"
+                  placeholder="Enter new password" 
+                  {...registerPassword("newPassword")}
+                  hasError={!!passwordErrors.newPassword}
+                />
+                {passwordErrors.newPassword && <ErrorText>{passwordErrors.newPassword.message}</ErrorText>}
+              </FormGroup>
+              <FormGroup>
+                <Label htmlFor="confirm-password">Confirm New Password</Label>
+                <InputField 
+                  id="confirm-password"
+                  type="password"
+                  placeholder="Confirm new password" 
+                  {...registerPassword("confirmPassword")}
+                  hasError={!!passwordErrors.confirmPassword}
+                />
+                {passwordErrors.confirmPassword && <ErrorText>{passwordErrors.confirmPassword.message}</ErrorText>}
+              </FormGroup>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 2 }}>
+                 <PrimaryButton type="submit" variant="contained" disabled={isSubmittingPassword}>
+                   {isSubmittingPassword ? <CircularProgress size={24} color="inherit" /> : "Update Password"}
+                 </PrimaryButton>
+              </Box>
+            </SettingsForm>
+          )}
+
+          {activeTab === 'danger' && (
+            <SettingsSection>
+              <SectionTitle sx={{ color: '#ba1a1a', borderBottomColor: 'rgba(186, 26, 26, 0.2)' }}>Danger Zone</SectionTitle>
+              <Typography sx={{ fontSize: "14px", color: "var(--text-secondary)", mb: 2 }}>
+                Once you delete your account, there is no going back. Please be certain.
+              </Typography>
+              <Button 
+                variant="outlined" 
+                color="error" 
+                sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: 'rgba(186, 26, 26, 0.5)' }}
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                Delete Account
+              </Button>
+            </SettingsSection>
+          )}
+        </SettingsContentArea>
+      </SettingsLayout>
 
       {/* Delete Account Confirmation Dialog */}
       <Dialog

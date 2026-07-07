@@ -1,48 +1,58 @@
 import React from "react";
 import type { FilterBarProps } from "./FilterBarProps";
-import { FilterContainer } from "./FilterBar.styled";
-import { MenuItem, Select, FormControl, InputLabel } from "@mui/material";
+import { 
+  FilterContainer, 
+  FilterGroup, 
+  FilterLabel, 
+  NativeSelect
+} from "./FilterBar.styled";
 import { TaskStatus } from "@/domain/task/enums/TaskStatus";
 import { TaskPriority } from "@/domain/task/enums/TaskPriority";
 
-export const FilterBar: React.FC<FilterBarProps> = ({ statusFilter, priorityFilter, onStatusChange, onPriorityChange }) => {
+export const FilterBar: React.FC<FilterBarProps> = ({ statusFilter, priorityFilter, sortBy, onStatusChange, onPriorityChange, onSortChange }) => {
   return (
     <FilterContainer>
-      <FormControl size="small" sx={{ minWidth: 150 }}>
-        <InputLabel id="status-filter-label">Status</InputLabel>
-        <Select
-          labelId="status-filter-label"
-          id="status-filter"
+      <FilterGroup>
+        <FilterLabel>Status</FilterLabel>
+        <NativeSelect
           value={statusFilter}
-          label="Status"
           onChange={(e) => onStatusChange(e.target.value as TaskStatus | "All")}
         >
-          <MenuItem value="All">All Statuses</MenuItem>
+          <option value="All">All Statuses</option>
           {Object.values(TaskStatus).map((status) => (
-            <MenuItem key={status} value={status}>
+            <option key={status} value={status}>
               {status}
-            </MenuItem>
+            </option>
           ))}
-        </Select>
-      </FormControl>
+        </NativeSelect>
+      </FilterGroup>
 
-      <FormControl size="small" sx={{ minWidth: 150 }}>
-        <InputLabel id="priority-filter-label">Priority</InputLabel>
-        <Select
-          labelId="priority-filter-label"
-          id="priority-filter"
+      <FilterGroup>
+        <FilterLabel>Priority</FilterLabel>
+        <NativeSelect
           value={priorityFilter}
-          label="Priority"
           onChange={(e) => onPriorityChange(e.target.value as TaskPriority | "All")}
         >
-          <MenuItem value="All">All Priorities</MenuItem>
+          <option value="All">All Priorities</option>
           {Object.values(TaskPriority).map((priority) => (
-            <MenuItem key={priority} value={priority}>
+            <option key={priority} value={priority}>
               {priority}
-            </MenuItem>
+            </option>
           ))}
-        </Select>
-      </FormControl>
+        </NativeSelect>
+      </FilterGroup>
+
+      <FilterGroup sx={{ ml: { xs: 0, sm: "auto" } }}>
+        <FilterLabel>Sort by</FilterLabel>
+        <NativeSelect 
+          value={sortBy}
+          onChange={(e) => onSortChange(e.target.value)}
+        >
+          <option value="dueDate">Due Date</option>
+          <option value="createdAt">Created Date</option>
+          <option value="priority">Priority</option>
+        </NativeSelect>
+      </FilterGroup>
     </FilterContainer>
   );
 };

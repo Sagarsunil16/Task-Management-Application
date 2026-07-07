@@ -1,6 +1,13 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import type { TasksPageProps } from "./TasksPageProps";
-import { PageContainer, PageHeader, PageTitle, HeaderActions } from "./TasksPage.styled";
+import { 
+  PageContainer, 
+  PageHeader, 
+  PageTitle, 
+  FloatingActionButton, 
+  FabTooltip 
+} from "./TasksPage.styled";
 import { FilterBar } from "../../components/molecule/FilterBar/FilterBar";
 import { TaskList } from "../../components/organisms/TaskList/TaskList";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,36 +15,45 @@ import { fetchTasks, createTask, updateTask, deleteTask } from "@/application/ta
 import type { RootState, AppDispatch } from "@/application/store";
 import { TaskStatus } from "@/domain/task/enums/TaskStatus";
 import { TaskPriority } from "@/domain/task/enums/TaskPriority";
-import { CustomButton } from "../../components/atoms/CustomButton/CustomButton";
 import AddIcon from "@mui/icons-material/Add";
 import { ConfirmDialog } from "../../components/molecule/ConfirmDialog/ConfirmDialog";
 import { TaskForm } from "../../components/molecule/TaskForm/TaskForm";
 import type { ITask } from "@/domain/task/entities/ITask";
 import type { CreateTaskDto } from "@/infrastructure/repositories/task/dtos/CreateTaskDto";
-import { Box } from "@mui/material";
+import { Box, Pagination } from "@mui/material";
+import type { TaskQueryParams } from "@/infrastructure/repositories/task/TaskRepository";
 
 export const TasksPage: React.FC<TasksPageProps> = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { tasks, loading } = useSelector((state: RootState) => state.tasks);
+  const { tasks, totalTasks, loading } = useSelector((state: RootState) => state.tasks);
 
   const [statusFilter, setStatusFilter] = useState<TaskStatus | "All">("All");
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | "All">("All");
+  const [sortBy, setSortBy] = useState<string>("dueDate");
+  const [page, setPage] = useState<number>(1);
 
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
   const [editTask, setEditTask] = useState<ITask | null>(null);
   const [deleteTaskItem, setDeleteTaskItem] = useState<ITask | null>(null);
 
-  useEffect(() => {
-    dispatch(fetchTasks());
-  }, [dispatch]);
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const searchQuery = searchParams.get("search") || undefined;
 
-  const filteredTasks = useMemo(() => {
-    return tasks.filter((task) => {
-      const matchStatus = statusFilter === "All" || task.status === statusFilter;
-      const matchPriority = priorityFilter === "All" || task.priority === priorityFilter;
-      return matchStatus && matchPriority;
-    });
-  }, [tasks, statusFilter, priorityFilter]);
+  useEffect(() => {
+    // Reset page to 1 when filters or search changes
+    setPage(1);
+  }, [statusFilter, priorityFilter, sortBy, searchQuery]);
+
+  useEffect(() => {
+    const params: TaskQueryParams = { page, limit: 10 };
+    if (searchQuery) params.search = searchQuery;
+    if (statusFilter !== "All") params.status = statusFilter;
+    if (priorityFilter !== "All") params.priority = priorityFilter;
+    if (sortBy) params.sortBy = sortBy;
+
+    dispatch(fetchTasks(params));
+  }, [dispatch, searchQuery, statusFilter, priorityFilter, sortBy, page]);
 
   const handleCreateTask = async (data: CreateTaskDto) => {
     try {
@@ -73,31 +89,48 @@ export const TasksPage: React.FC<TasksPageProps> = () => {
   return (
     <PageContainer>
       <PageHeader>
-        <PageTitle>All Tasks</PageTitle>
-        <HeaderActions>
-          <CustomButton variant="contained" startIcon={<AddIcon />} onClick={() => setCreateModalOpen(true)}>
-            Create Task
-          </CustomButton>
-        </HeaderActions>
+        <PageTitle>Task Management</PageTitle>
       </PageHeader>
 
       <Box sx={{ mb: 2 }}>
         <FilterBar
           statusFilter={statusFilter}
           priorityFilter={priorityFilter}
+          sortBy={sortBy}
           onStatusChange={setStatusFilter}
           onPriorityChange={setPriorityFilter}
+          onSortChange={setSortBy}
         />
       </Box>
 
-      <Box sx={{ flex: 1, overflowY: "auto", pb: 4 }}>
+      <Box sx={{ flex: 1, overflowY: "auto", pb: 4, width: "100%", minWidth: 0 }}>
         <TaskList
-          tasks={filteredTasks}
+          tasks={tasks}
           isLoading={loading && tasks.length === 0}
           onEditTask={setEditTask}
           onDeleteTask={setDeleteTaskItem}
         />
+        
+        {totalTasks > 10 && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <Pagination 
+              count={Math.ceil(totalTasks / 10)} 
+              page={page} 
+              onChange={(_, value) => setPage(value)} 
+              color="primary" 
+              shape="rounded"
+            />
+          </Box>
+        )}
       </Box>
+
+      {/* Contextual FAB */}
+      <FloatingActionButton onClick={() => setCreateModalOpen(true)}>
+        <AddIcon className="fab-icon" sx={{ fontSize: 32, transition: "transform 0.3s ease" }} />
+        <FabTooltip className="fab-tooltip">
+          Create New Task
+        </FabTooltip>
+      </FloatingActionButton>
 
       {/* Create Modal */}
       <TaskForm

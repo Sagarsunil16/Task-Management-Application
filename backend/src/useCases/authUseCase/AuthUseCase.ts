@@ -1,6 +1,7 @@
 import { IAuthUseCase } from "./IAuthUseCase";
 import { IUser } from "../../domain/entities/User";
 import { IAuthEngine } from "../../engine/authEngine/IAuthEngine";
+import { ITaskEngine } from "../../engine/taskEngine/ITaskEngine";
 import { IPasswordEngine } from "../../engine/passwordEngine/IPasswordEngine";
 import { ITokenEngine } from "../../engine/tokenEngine/ITokenEngine";
 import { IRegisterDto } from "../../domain/dtos/auth/RegisterDto";
@@ -10,7 +11,11 @@ import { ApiError } from "../../domain/errors/ApiError";
 import { ErrorCodes } from "../../domain/enums/ErrorCodes";
 import { RegisterSchema } from "../../infrastructure/validation/auth/RegisterSchema";
 import { LoginSchema } from "../../infrastructure/validation/auth/LoginSchema";
-import { RegisterVariablesDto, LoginVariablesDto } from "../../domain/dtos/auth/AuthVariablesDto";
+import { ChangePasswordSchema } from "../../infrastructure/validation/auth/ChangePasswordSchema";
+import { UpdateProfileSchema } from "../../infrastructure/validation/auth/UpdateProfileSchema";
+import { RegisterVariablesDto, LoginVariablesDto, ChangePasswordVariablesDto, UpdateProfileVariablesDto } from "../../domain/dtos/auth/AuthVariablesDto";
+import { IChangePasswordDto } from "../../domain/dtos/auth/ChangePasswordDto";
+import { IUpdateProfileDto } from "../../domain/dtos/auth/UpdateProfileDto";
 
 interface ITokenPayload {
   _id: string;
@@ -21,7 +26,8 @@ export class AuthUseCase implements IAuthUseCase {
   constructor(
     private authEngine: IAuthEngine,
     private passwordEngine: IPasswordEngine,
-    private tokenEngine: ITokenEngine
+    private tokenEngine: ITokenEngine,
+    private taskEngine: ITaskEngine
   ) {}
 
   async register(params: RegisterVariablesDto): Promise<IUserTokenDto> {
@@ -121,5 +127,41 @@ export class AuthUseCase implements IAuthUseCase {
       await this.authEngine.saveRefreshToken(payload._id, null);
     } catch (error) {
     }
+  }
+
+  async changePassword(params: ChangePasswordVariablesDto, userId: string): Promise<void> {
+    const { error, value } = ChangePasswordSchema.validate(params, { abortEarly: false });
+    if (error) {
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(d => d.message));
+    }
+
+    const data = value as IChangePasswordDto;
+    const user = await this.authEngine.getUserById(userId);
+    if (!user || !user.password) {
+      throw new ApiError(404, "User not found", ErrorCodes.NOT_FOUND);
+    }
+
+    const isPasswordValid = await this.passwordEngine.compare(data.currentPassword!, user.password);
+    if (!isPasswordValid) {
+      throw new ApiError(401, "Invalid current password", ErrorCodes.UNAUTHORIZED);
+    }
+
+    const newPasswordHash = await this.passwordEngine.hash(data.newPassword!);
+    await this.authEngine.updatePasswordHash(userId, newPasswordHash);
+  }
+
+  async updateProfile(params: UpdateProfileVariablesDto, userId: string): Promise<Omit<IUser, "password" | "refreshToken">> {
+    const { error, value } = UpdateProfileSchema.validate(params, { abortEarly: false, stripUnknown: true });
+    if (error) {
+      throw new ApiError(400, "Validation Error", ErrorCodes.VALIDATION_ERROR, error.details.map(detail => detail.message));
+    }
+
+    const data = value as IUpdateProfileDto;
+    return this.authEngine.updateProfile(userId, data.name);
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    await this.taskEngine.deleteTasksByUserId(userId);
+    await this.authEngine.deleteUser(userId);
   }
 }

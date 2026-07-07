@@ -1,21 +1,35 @@
 import React, { useState, useEffect } from "react";
 import type { KanbanBoardProps } from "./KanbanBoardProps";
-import { BoardContainer, ColumnContainer, ColumnHeader, ColumnTitle, TaskCountBadge, ColumnBody, DraggableTaskWrapper } from "./KanbanBoard.styled";
+import {
+  BoardContainer,
+  ColumnContainer,
+  ColumnHeader,
+  ColumnTitle,
+  TaskCountBadge,
+  ColumnBody,
+  DraggableTaskWrapper,
+  AddTaskButton,
+} from "./KanbanBoard.styled";
 import { TaskCard } from "../../molecule/TaskCard/TaskCard";
 import { TaskStatus } from "@/domain/task/enums/TaskStatus";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import AddIcon from "@mui/icons-material/Add";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import { IconButton } from "@mui/material";
 
-
-export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskStatusChange, onEditTask, onDeleteTask }) => {
-  // We need to manage a local state for optimistic UI updates during drag & drop,
-  // to avoid jitter before the server responds.
+export const KanbanBoard: React.FC<KanbanBoardProps> = ({
+  tasks,
+  onTaskStatusChange,
+  onEditTask,
+  onDeleteTask,
+  onCreateTaskInColumn,
+}) => {
   const [columns, setColumns] = useState({
     [TaskStatus.TODO]: tasks.filter((t) => t.status === TaskStatus.TODO),
     [TaskStatus.IN_PROGRESS]: tasks.filter((t) => t.status === TaskStatus.IN_PROGRESS),
     [TaskStatus.DONE]: tasks.filter((t) => t.status === TaskStatus.DONE),
   });
 
-  // Keep local state in sync if parent tasks change (e.g. from socket or edit)
   useEffect(() => {
     setColumns({
       [TaskStatus.TODO]: tasks.filter((t) => t.status === TaskStatus.TODO),
@@ -26,28 +40,20 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskStatusCha
 
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
-
     if (!destination) return;
-
-    if (source.droppableId === destination.droppableId && source.index === destination.index) {
-      return;
-    }
+    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
 
     const sourceStatus = source.droppableId as TaskStatus;
     const destStatus = destination.droppableId as TaskStatus;
 
-    // Optimistic UI update
     const sourceList = Array.from(columns[sourceStatus]);
     const destList = sourceStatus === destStatus ? sourceList : Array.from(columns[destStatus]);
-    
-    // We must clone the task before mutating because Redux state is immutable (read-only)
+
     const [movedTaskRef] = sourceList.splice(source.index, 1);
     const movedTask = { ...movedTaskRef };
-    
     if (sourceStatus !== destStatus) {
       movedTask.status = destStatus;
     }
-    
     destList.splice(destination.index, 0, movedTask);
 
     setColumns({
@@ -56,7 +62,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskStatusCha
       [destStatus]: destList,
     });
 
-    // Fire API call if column changed
     if (sourceStatus !== destStatus) {
       onTaskStatusChange(draggableId, destStatus);
     }
@@ -70,10 +75,28 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskStatusCha
         {allStatuses.map((status) => (
           <ColumnContainer key={status}>
             <ColumnHeader>
-              <ColumnTitle>{status}</ColumnTitle>
-              <TaskCountBadge>{columns[status].length}</TaskCountBadge>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <ColumnTitle>{status}</ColumnTitle>
+                <TaskCountBadge
+                  type={
+                    status === TaskStatus.TODO
+                      ? "todo"
+                      : status === TaskStatus.IN_PROGRESS
+                      ? "in-progress"
+                      : "done"
+                  }
+                >
+                  {columns[status].length}
+                </TaskCountBadge>
+              </div>
+              <IconButton
+                size="small"
+                sx={{ color: "text.disabled", "&:hover": { bgcolor: "action.hover" } }}
+              >
+                <MoreHorizIcon fontSize="small" />
+              </IconButton>
             </ColumnHeader>
-            
+
             <Droppable droppableId={status}>
               {(provided, snapshot) => (
                 <ColumnBody
@@ -103,6 +126,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ tasks, onTaskStatusCha
                 </ColumnBody>
               )}
             </Droppable>
+
+            {onCreateTaskInColumn && (
+              <AddTaskButton onClick={() => onCreateTaskInColumn(status)}>
+                <AddIcon fontSize="small" />
+                Add Task
+              </AddTaskButton>
+            )}
           </ColumnContainer>
         ))}
       </BoardContainer>

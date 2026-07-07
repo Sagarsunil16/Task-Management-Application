@@ -45,4 +45,21 @@ export class AuthEngine implements IAuthEngine {
     }
     return user;
   }
+
+  async updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
+    await this.userRepository.updatePassword(userId, passwordHash);
+  }
+
+  async updateProfile(userId: string, name: string): Promise<Omit<IUser, "password" | "refreshToken">> {
+    const updatedUser = await this.userRepository.updateProfile(userId, name);
+    if (!updatedUser) {
+      throw new ApiError(404, "User not found", ErrorCodes.NOT_FOUND);
+    }
+    const { password: _password, refreshToken: _refreshToken, ...safeUser } = updatedUser;
+    return safeUser;
+  }
+
+  async deleteUser(userId: string): Promise<boolean> {
+    return this.userRepository.deleteUser(userId);
+  }
 }

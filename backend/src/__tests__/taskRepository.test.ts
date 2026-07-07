@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { TaskStatus } from "../domain/enums/TaskStatus";
 import { TaskModel } from "../infrastructure/models/TaskModel";
 import { TaskRepository } from "../repositories/taskRepository/TaskRepository";
+import { ITask } from "../domain/entities/Task";
 
 describe("TaskRepository dashboard statistics", () => {
   const repository = new TaskRepository();
@@ -18,6 +19,11 @@ describe("TaskRepository dashboard statistics", () => {
     const countDocuments = jest.spyOn(TaskModel, "countDocuments")
       .mockResolvedValueOnce(3 as never)
       .mockResolvedValueOnce(2 as never);
+
+    const lean = jest.fn(async (): Promise<ITask[]> => []);
+    const limit = jest.fn().mockReturnValue({ lean });
+    const sort = jest.fn().mockReturnValue({ limit });
+    jest.spyOn(TaskModel, "find").mockReturnValue({ sort } as never);
 
     const stats = await repository.getDashboardStats("user-1");
 

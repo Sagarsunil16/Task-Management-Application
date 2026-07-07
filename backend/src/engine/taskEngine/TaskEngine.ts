@@ -27,6 +27,10 @@ export class TaskEngine implements ITaskEngine {
     return this.taskRepository.delete(taskId, userId);
   }
 
+  async deleteTasksByUserId(userId: string): Promise<boolean> {
+    return this.taskRepository.deleteTasksByUserId(userId);
+  }
+
   async getDashboardStats(userId: string): Promise<IDashboardStats> {
     return this.taskRepository.getDashboardStats(userId);
   }

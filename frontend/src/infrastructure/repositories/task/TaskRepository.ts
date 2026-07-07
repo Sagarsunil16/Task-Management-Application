@@ -6,10 +6,21 @@ import type { CreateTaskDto } from "./dtos/CreateTaskDto";
 import type { UpdateTaskDto } from "./dtos/UpdateTaskDto";
 import type { IDashboardStats } from "./dtos/DashboardStatsDto";
 
+export interface TaskQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  priority?: string;
+  sortBy?: string;
+  order?: "asc" | "desc";
+}
+
 export class TaskRepository {
-  static async getAllTasks(): Promise<ITask[]> {
-    const response = await axiosInstance.get<{ success: boolean; data: { tasks: ITask[]; total: number } }>("/tasks");
-    return response.data.data.tasks;
+  static async getAllTasks(params?: TaskQueryParams): Promise<{ tasks: ITask[], total: number }> {
+    const url = "/tasks";
+    const response = await axiosInstance.get<{ success: boolean; data: { tasks: ITask[]; total: number } }>(url, { params });
+    return response.data.data;
   }
 
   static async createTask(data: CreateTaskDto): Promise<ITask> {

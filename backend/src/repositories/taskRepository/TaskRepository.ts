@@ -2,17 +2,23 @@ import { ITaskRepository } from "./ITaskRepository";
 import { ITask } from "../../domain/entities/Task";
 import { TaskModel } from "../../infrastructure/models/TaskModel";
 import { IGetTasksQueryDto } from "../../domain/dtos/task/GetTasksQueryDto";
-import { IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
+import { IDashboardActivityPoint, IDashboardStats } from "../../domain/dtos/task/TaskResponseDto";
 import { TaskStatus } from "../../domain/enums/TaskStatus";
 import { SortOrder } from "mongoose";
 
 export class TaskRepository implements ITaskRepository {
   async findAllByUser(query: IGetTasksQueryDto): Promise<{ tasks: ITask[]; total: number }> {
-    const { userId, status, priority, sortBy = "createdAt", order = "desc", page = 1, limit = 10 } = query;
+    const { userId, status, priority, sortBy = "createdAt", order = "desc", page = 1, limit = 10, search } = query;
 
     const filter: Record<string, unknown> = { userId };
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } }
+      ];
+    }
 
     const sortOptions: Record<string, SortOrder> = {};
     sortOptions[sortBy] = order === "asc" ? 1 : -1;
@@ -56,8 +62,17 @@ export class TaskRepository implements ITaskRepository {
     return result.deletedCount > 0;
   }
 
+  async deleteTasksByUserId(userId: string): Promise<boolean> {
+    const result = await TaskModel.deleteMany({ userId });
+    return result.deletedCount > 0;
+  }
+
   async getDashboardStats(userId: string): Promise<IDashboardStats> {
-    const [statusStats, priorityStats, total, overdue] = await Promise.all([
+    const activityStart = new Date();
+    activityStart.setUTCHours(0, 0, 0, 0);
+    activityStart.setUTCDate(activityStart.getUTCDate() - 6);
+
+    const [statusStats, priorityStats, total, overdue, recentActivity, createdActivity, completedActivity] = await Promise.all([
       TaskModel.aggregate<{ _id: string; count: number }>([
         { $match: { userId } },
         { $group: { _id: "$status", count: { $sum: 1 } } }
@@ -72,6 +87,15 @@ export class TaskRepository implements ITaskRepository {
         dueDate: { $lt: new Date() },
         status: { $ne: TaskStatus.DONE },
       }),
+      TaskModel.find({ userId }).sort({ updatedAt: -1 }).limit(5).lean(),
+      TaskModel.aggregate<{ _id: string; count: number }>([
+        { $match: { userId, createdAt: { $gte: activityStart } } },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
+      ]),
+      TaskModel.aggregate<{ _id: string; count: number }>([
+        { $match: { userId, status: TaskStatus.DONE, updatedAt: { $gte: activityStart } } },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$updatedAt" } }, count: { $sum: 1 } } },
+      ]),
     ]);
 
     const byStatus = statusStats.reduce<IDashboardStats["byStatus"]>((acc, curr) => {
@@ -84,6 +108,20 @@ export class TaskRepository implements ITaskRepository {
       return acc;
     }, {});
 
-    return { total, overdue, byStatus, byPriority };
+    const createdByDate = new Map(createdActivity.map(({ _id, count }) => [_id, count]));
+    const completedByDate = new Map(completedActivity.map(({ _id, count }) => [_id, count]));
+    const activity: IDashboardActivityPoint[] = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(activityStart);
+      date.setUTCDate(activityStart.getUTCDate() + index);
+      const dateKey = date.toISOString().slice(0, 10);
+
+      return {
+        date: dateKey,
+        created: createdByDate.get(dateKey) ?? 0,
+        completed: completedByDate.get(dateKey) ?? 0,
+      };
+    });
+    
+    return { total, overdue, byStatus, byPriority, recentActivity: recentActivity as unknown as ITask[], activity };
   }
 }

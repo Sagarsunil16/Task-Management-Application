@@ -1,35 +1,248 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Box, styled } from "@mui/material";
+import { Dialog, Box, styled } from "@mui/material";
 
 export const StyledDialog = styled(Dialog)({
-  "& .MuiPaper-root": {
-    borderRadius: "16px",
-    padding: "8px",
-    minWidth: "400px",
+  "& .MuiBackdrop-root": {
+    backgroundColor: "rgba(5, 26, 62, 0.3)", // bg-on-background/30
+    backdropFilter: "blur(4px)", // backdrop-blur-sm
   },
+  "& .MuiDialog-paper": {
+    width: "100%",
+    maxWidth: "42rem", // max-w-2xl
+    backgroundColor: "var(--bg-paper)",
+    borderRadius: "12px", // rounded-xl
+    boxShadow: "0 2px 4px rgba(0,0,0,0.05), 0 12px 24px rgba(0,82,204,0.08), 0 24px 48px rgba(0,0,0,0.05)", // custom-shadow
+    margin: "16px",
+    color: "var(--text-primary)",
+  }
 });
 
-export const StyledTitle = styled(DialogTitle)({
-  fontWeight: 600,
-  fontSize: "20px",
-  paddingBottom: "16px",
+export const ModalHeader = styled(Box)({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  padding: "24px 32px", // px-8 py-6
+  borderBottom: "1px solid var(--border-variant)", // border-outline-variant
+  backgroundColor: "var(--bg-paper)", // surface-container-lowest
 });
 
-export const FormContainer = styled(DialogContent)({
+export const HeaderIconContainer = styled(Box)({
+  width: "40px",
+  height: "40px",
+  borderRadius: "8px",
+  backgroundColor: "#0052cc", // primary-container
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  color: "#ffffff",
+});
+
+export const ModalBody = styled(Box)({
+  padding: "32px", // px-8 py-8
+  overflowY: "auto",
+  maxHeight: "716px",
   display: "flex",
   flexDirection: "column",
-  gap: "20px",
-  paddingTop: "8px !important",
+  gap: "32px", // space-y-8
 });
 
-export const StyledActions = styled(DialogActions)({
-  padding: "16px 24px",
-  gap: "12px",
-});
-
-export const Row = styled(Box)({
+export const FieldContainer = styled(Box)({
   display: "flex",
-  gap: "16px",
-  "& > *": {
-    flex: 1,
+  flexDirection: "column",
+  gap: "8px", // space-y-2
+});
+
+export const FieldLabel = styled("label")({
+  display: "block",
+  fontSize: "12px", 
+  fontWeight: 600,
+  color: "var(--text-secondary)", // text-on-surface-variant
+  textTransform: "uppercase",
+  letterSpacing: "0.05em",
+});
+
+export const StyledInput = styled("input")<{ hasError?: boolean }>(({ hasError }) => ({
+  width: "100%",
+  padding: "12px 16px", // px-4 py-3
+  borderRadius: "8px", // rounded-lg
+  border: `1px solid ${hasError ? "#ba1a1a" : "var(--border-variant)"}`,
+  outline: "none",
+  transition: "all 0.2s ease",
+  fontSize: "16px", // text-body-md
+  color: "var(--text-primary)", // text-on-surface
+  backgroundColor: "var(--bg-default)",
+  fontFamily: "'Inter', sans-serif",
+  "&::placeholder": {
+    color: "var(--text-outline)", // text-outline
   },
+  "&:focus": {
+    borderColor: hasError ? "#ba1a1a" : "#0052cc", // focus:border-primary-container
+    boxShadow: `0 0 0 2px ${hasError ? "rgba(186, 26, 26, 0.2)" : "rgba(0, 82, 204, 0.2)"}`,
+  },
+}));
+
+export const ErrorText = styled("span")({
+  color: "#ba1a1a",
+  fontSize: "12px",
+  marginTop: "4px",
+});
+
+export const RichTextContainer = styled(Box)<{ hasError?: boolean }>(({ hasError }) => ({
+  "& .quill": {
+    borderRadius: "8px",
+    border: `1px solid ${hasError ? "#ba1a1a" : "var(--border-variant)"}`,
+    overflow: "hidden",
+    transition: "all 0.2s ease",
+    backgroundColor: "var(--bg-default)",
+  },
+  "& .ql-toolbar": {
+    border: "none",
+    borderBottom: "1px solid var(--border-variant)",
+    backgroundColor: "var(--bg-surface-low)",
+  },
+  "& .ql-container": {
+    border: "none",
+    fontFamily: "'Inter', sans-serif",
+    fontSize: "16px",
+    minHeight: "120px",
+    color: "var(--text-primary)",
+  },
+  "& .quill:focus-within": {
+    borderColor: hasError ? "#ba1a1a" : "#0052cc",
+    boxShadow: `0 0 0 2px ${hasError ? "rgba(186, 26, 26, 0.2)" : "rgba(0, 82, 204, 0.2)"}`,
+  }
+}));
+
+export const TwoColumnGrid = styled(Box)({
+  display: "grid",
+  gridTemplateColumns: "1fr",
+  gap: "24px", // gap-6
+  "@media (min-width: 768px)": {
+    gridTemplateColumns: "repeat(2, 1fr)",
+  }
+});
+
+export const PriorityContainer = styled(Box)({
+  display: "flex",
+  padding: "4px", // p-1
+  backgroundColor: "var(--bg-surface-low)", // bg-surface-container-low
+  borderRadius: "8px",
+  border: "1px solid var(--border-variant)",
+});
+
+export const PriorityButton = styled("button")<{ selected?: boolean }>(({ selected }) => ({
+  flex: 1,
+  padding: "8px 0",
+  textAlign: "center",
+  borderRadius: "6px", // rounded-md
+  fontSize: "12px", 
+  transition: "all 0.2s ease",
+  border: "none",
+  cursor: "pointer",
+  fontWeight: selected ? 700 : 600,
+  backgroundColor: selected ? "var(--bg-paper)" : "transparent",
+  color: selected ? "#003d9b" : "var(--text-secondary)", // text-primary vs text-on-surface-variant
+  boxShadow: selected ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
+  fontFamily: "'Inter', sans-serif",
+  "&:hover": {
+    backgroundColor: selected ? "var(--bg-paper)" : "var(--hover-bg)",
+  },
+}));
+
+export const StyledSelectWrapper = styled(Box)({
+  position: "relative",
+});
+
+export const StyledSelect = styled("select")({
+  width: "100%",
+  appearance: "none",
+  padding: "12px 16px",
+  borderRadius: "8px",
+  border: "1px solid var(--border-variant)",
+  outline: "none",
+  transition: "all 0.2s ease",
+  fontSize: "16px",
+  backgroundColor: "var(--bg-default)",
+  color: "var(--text-primary)",
+  fontFamily: "'Inter', sans-serif",
+  "&:focus": {
+    borderColor: "#0052cc",
+    boxShadow: "0 0 0 2px rgba(0, 82, 204, 0.2)",
+  },
+});
+
+export const SelectIconWrapper = styled(Box)({
+  position: "absolute",
+  right: "12px",
+  top: "50%",
+  transform: "translateY(-50%)",
+  pointerEvents: "none",
+  color: "var(--text-outline)", // text-outline
+  display: "flex",
+  alignItems: "center",
+});
+
+export const AssigneeSimulated = styled(Box)({
+  display: "flex",
+  alignItems: "center",
+  gap: "12px", // gap-3
+  width: "100%",
+  padding: "10px 16px", // py-2.5 px-4
+  borderRadius: "8px",
+  border: "1px solid var(--border-variant)",
+  backgroundColor: "var(--bg-default)",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+  "&:hover": {
+    borderColor: "#0052cc",
+  },
+});
+
+export const ModalFooter = styled(Box)({
+  padding: "24px 32px",
+  borderTop: "1px solid var(--border-variant)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "flex-end",
+  gap: "16px", // gap-4
+  backgroundColor: "var(--bg-paper)",
+});
+
+export const CancelButton = styled("button")({
+  padding: "10px 24px",
+  borderRadius: "8px",
+  fontSize: "12px",
+  fontWeight: 600,
+  color: "var(--text-secondary)",
+  backgroundColor: "transparent",
+  border: "none",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+  fontFamily: "'Inter', sans-serif",
+  "&:hover": {
+    backgroundColor: "var(--hover-bg)", // hover:bg-surface-container-high
+  },
+});
+
+export const CreateButton = styled("button")({
+  padding: "10px 32px",
+  borderRadius: "8px",
+  fontSize: "12px",
+  fontWeight: 700,
+  color: "#ffffff",
+  backgroundColor: "#0052cc", // primary-container
+  border: "none",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+  fontFamily: "'Inter', sans-serif",
+  "&:hover": {
+    filter: "brightness(1.1)",
+  },
+  "&:active": {
+    transform: "scale(0.95)",
+  },
+  "&:disabled": {
+    opacity: 0.6,
+    cursor: "not-allowed",
+  }
 });

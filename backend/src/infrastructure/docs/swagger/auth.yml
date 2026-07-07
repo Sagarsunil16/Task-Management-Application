@@ -61,3 +61,58 @@ paths:
       responses:
         200:
           description: Logout successful
+
+  /auth/change-password:
+    post:
+      summary: Change the authenticated user's password
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword, confirmPassword]
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 8
+                confirmPassword:
+                  type: string
+      responses:
+        200:
+          description: Password changed successfully
+
+  /auth/profile:
+    put:
+      summary: Update the authenticated user's profile
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+      responses:
+        200:
+          description: Profile updated successfully
+    delete:
+      summary: Permanently delete the authenticated user and their tasks
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Account deleted successfully

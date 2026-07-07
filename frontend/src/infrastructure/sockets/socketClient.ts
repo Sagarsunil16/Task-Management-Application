@@ -40,14 +40,12 @@ class SocketClient {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public on(event: string, callback: (...args: any[]) => void) {
+  public on<T>(event: string, callback: (data: T) => void) {
     if (!this.socket) return;
     this.socket.on(event, callback);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public off(event: string, callback?: (...args: any[]) => void) {
+  public off<T>(event: string, callback?: (data: T) => void) {
     if (!this.socket) return;
     if (callback) {
       this.socket.off(event, callback);
@@ -56,8 +54,7 @@ class SocketClient {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public emit(event: string, data: any) {
+  public emit(event: string, data: unknown) {
     if (!this.socket) return;
     this.socket.emit(event, data);
   }

@@ -6,4 +6,5 @@ export interface KanbanBoardProps {
   onTaskStatusChange: (taskId: string, newStatus: TaskStatus) => void;
   onEditTask: (task: ITask) => void;
   onDeleteTask: (task: ITask) => void;
+  onCreateTaskInColumn?: (status: TaskStatus) => void;
 }

@@ -17,8 +17,8 @@ describe('LoginPage', () => {
     renderWithProviders(<LoginPage />);
     
     expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/work email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
   });
 
@@ -42,8 +42,8 @@ describe('LoginPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<LoginPage />);
 
-    await user.type(screen.getByLabelText(/email address/i), 'test@test.com');
-    await user.type(screen.getByLabelText(/password/i), 'password123');
+    await user.type(screen.getByLabelText(/work email/i), 'test@test.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'password123');
 
     const submitBtn = screen.getByRole('button', { name: /sign in/i });
     await user.click(submitBtn);

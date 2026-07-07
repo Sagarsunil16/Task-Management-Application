@@ -22,7 +22,7 @@ describe('TaskCard', () => {
   it('renders task details correctly', () => {
     renderWithProviders(<TaskCard task={mockTask} />);
     expect(screen.getByText('Test Task')).toBeInTheDocument();
-    expect(screen.getByText('High')).toBeInTheDocument();
+    expect(screen.getByText('High Priority')).toBeInTheDocument();
   });
 
   it('calls onEdit when edit button is clicked', async () => {
@@ -42,6 +42,17 @@ describe('TaskCard', () => {
     // Assuming edit is the first one
     await user.click(buttons[0]);
     expect(mockOnEdit).toHaveBeenCalled();
+  });
+
+  it('renders rich text as safe plain text', () => {
+    renderWithProviders(
+      <TaskCard
+        task={{ ...mockTask, description: '<img src="invalid" onerror="alert(1)"><strong>Safe description</strong>' }}
+      />
+    );
+
+    expect(screen.getByText('Safe description')).toBeInTheDocument();
+    expect(document.querySelector('img')).not.toBeInTheDocument();
   });
 
   it('calls onClick when card is clicked', async () => {

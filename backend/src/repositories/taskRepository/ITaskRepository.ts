@@ -8,5 +8,6 @@ export interface ITaskRepository {
   create(task: Omit<ITask, "_id" | "createdAt" | "updatedAt">): Promise<ITask>;
   update(taskId: string, userId: string, data: Partial<ITask>): Promise<ITask | null>;
   delete(taskId: string, userId: string): Promise<boolean>;
+  deleteTasksByUserId(userId: string): Promise<boolean>;
   getDashboardStats(userId: string): Promise<IDashboardStats>;
 }

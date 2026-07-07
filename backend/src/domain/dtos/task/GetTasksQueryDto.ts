@@ -9,4 +9,5 @@ export interface IGetTasksQueryDto {
   order?: "asc" | "desc";
   page?: number;
   limit?: number;
+  search?: string;
 }

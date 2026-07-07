@@ -2,9 +2,13 @@ import { Request, Response, NextFunction } from "express";
 import { IAuthUseCase } from "../useCases/authUseCase/IAuthUseCase";
 import { ApiError } from "../domain/errors/ApiError";
 import { ErrorCodes } from "../domain/enums/ErrorCodes";
+import { IAuthMiddleware } from "../infrastructure/middleware/Auth/IAuthMiddleware";
 
 export class AuthController {
-  constructor(private authUseCase: IAuthUseCase) {}
+  constructor(
+    private authMiddleware: IAuthMiddleware,
+    private authUseCase: IAuthUseCase
+  ) {}
 
   private getRefreshCookieOptions() {
     const isProduction = process.env.NODE_ENV === "production";
@@ -97,5 +101,42 @@ export class AuthController {
     } catch (err) {
       next(err);
     }
+  };
+
+  changePassword = async (req: Request, res: Response, next: NextFunction) => {
+    (await this.authMiddleware.verify())(req, res, async (authError?: unknown) => {
+      if (authError) return next(authError);
+      try {
+        await this.authUseCase.changePassword(req.body, String(req.user!._id));
+        res.status(200).json({ status: true, message: "Password changed successfully", data: null });
+      } catch (error) {
+        next(error);
+      }
+    });
+  };
+
+  updateProfile = async (req: Request, res: Response, next: NextFunction) => {
+    (await this.authMiddleware.verify())(req, res, async (authError?: unknown) => {
+      if (authError) return next(authError);
+      try {
+        const user = await this.authUseCase.updateProfile(req.body, String(req.user!._id));
+        res.status(200).json({ status: true, message: "Profile updated successfully", data: { user } });
+      } catch (error) {
+        next(error);
+      }
+    });
+  };
+
+  deleteAccount = async (req: Request, res: Response, next: NextFunction) => {
+    (await this.authMiddleware.verify())(req, res, async (authError?: unknown) => {
+      if (authError) return next(authError);
+      try {
+        await this.authUseCase.deleteAccount(String(req.user!._id));
+        res.clearCookie("refreshToken", this.getRefreshCookieOptions());
+        res.status(200).json({ status: true, message: "Account deleted successfully", data: null });
+      } catch (error) {
+        next(error);
+      }
+    });
   };
 }

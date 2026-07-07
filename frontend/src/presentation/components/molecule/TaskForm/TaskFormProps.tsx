@@ -1,5 +1,6 @@
 import type { ITask } from "@/domain/task/entities/ITask";
 import type { CreateTaskDto } from "@/infrastructure/repositories/task/dtos/CreateTaskDto";
+import type { TaskStatus } from "@/domain/task/enums/TaskStatus";
 
 export interface TaskFormProps {
   open: boolean;
@@ -7,4 +8,5 @@ export interface TaskFormProps {
   onClose: () => void;
   onSubmit: (data: CreateTaskDto) => void;
   isLoading?: boolean;
+  initialStatus?: TaskStatus;
 }

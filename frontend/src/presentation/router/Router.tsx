@@ -1,12 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { LoginPage } from "@/presentation/pages/LoginPage/LoginPage";
-import { RegisterPage } from "@/presentation/pages/RegisterPage/RegisterPage";
 import { ProtectedRoute } from "@/presentation/router/ProtectedRoute";
 import { PublicRoute } from "@/presentation/router/PublicRoute";
-
-import { DashboardPage } from "@/presentation/pages/DashboardPage/DashboardPage";
-import { TasksPage } from "@/presentation/pages/TasksPage/TasksPage";
-import { KanbanPage } from "@/presentation/pages/KanbanPage/KanbanPage";
 import { AppLayout } from "@/presentation/templates/AppLayout/AppLayout";
 
 export const router = createBrowserRouter([
@@ -19,11 +13,11 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/login",
-        element: <LoginPage />,
+        lazy: async () => ({ Component: (await import("@/presentation/pages/LoginPage/LoginPage")).LoginPage }),
       },
       {
         path: "/register",
-        element: <RegisterPage />,
+        lazy: async () => ({ Component: (await import("@/presentation/pages/RegisterPage/RegisterPage")).RegisterPage }),
       },
     ],
   },
@@ -36,15 +30,19 @@ export const router = createBrowserRouter([
         children: [
           {
             path: "dashboard",
-            element: <DashboardPage />,
+            lazy: async () => ({ Component: (await import("@/presentation/pages/DashboardPage/DashboardPage")).DashboardPage }),
           },
           {
             path: "tasks",
-            element: <TasksPage />,
+            lazy: async () => ({ Component: (await import("@/presentation/pages/TasksPage/TasksPage")).TasksPage }),
           },
           {
             path: "kanban",
-            element: <KanbanPage />,
+            lazy: async () => ({ Component: (await import("@/presentation/pages/KanbanPage/KanbanPage")).KanbanPage }),
+          },
+          {
+            path: "settings",
+            lazy: async () => ({ Component: (await import("@/presentation/pages/SettingsPage/SettingsPage")).SettingsPage }),
           },
         ],
       },

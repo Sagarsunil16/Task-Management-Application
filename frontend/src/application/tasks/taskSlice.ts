@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { AxiosError } from "axios";
 import { ITask } from "@/domain/task/entities/ITask";
 import { TaskRepository } from "@/infrastructure/repositories/task/TaskRepository";
+import type { TaskQueryParams } from "@/infrastructure/repositories/task/TaskRepository";
 import type { CreateTaskDto } from "@/infrastructure/repositories/task/dtos/CreateTaskDto";
 import type { UpdateTaskDto } from "@/infrastructure/repositories/task/dtos/UpdateTaskDto";
 import type { IDashboardStats } from "@/infrastructure/repositories/task/dtos/DashboardStatsDto";
@@ -9,6 +10,7 @@ import toast from "react-hot-toast";
 
 interface TaskState {
   tasks: ITask[];
+  totalTasks: number;
   dashboardStats: IDashboardStats | null;
   loading: boolean;
   error: string | null;
@@ -16,15 +18,16 @@ interface TaskState {
 
 const initialState: TaskState = {
   tasks: [],
+  totalTasks: 0,
   dashboardStats: null,
   loading: false,
   error: null,
 };
 
-export const fetchTasks = createAsyncThunk("tasks/fetchAll", async (_, { rejectWithValue }) => {
+export const fetchTasks = createAsyncThunk("tasks/fetchAll", async (params: TaskQueryParams | undefined, { rejectWithValue }) => {
   try {
-    const tasks = await TaskRepository.getAllTasks();
-    return tasks;
+    const data = await TaskRepository.getAllTasks(params);
+    return data; // { tasks: ITask[], total: number }
   } catch (error: unknown) {
     const err = error as AxiosError<{ errorMessage: string }>;
     return rejectWithValue(err.response?.data?.errorMessage || "Failed to fetch tasks");
@@ -107,7 +110,8 @@ const taskSlice = createSlice({
     });
     builder.addCase(fetchTasks.fulfilled, (state, action) => {
       state.loading = false;
-      state.tasks = action.payload;
+      state.tasks = action.payload.tasks;
+      state.totalTasks = action.payload.total;
     });
     builder.addCase(fetchTasks.rejected, (state, action) => {
       state.loading = false;

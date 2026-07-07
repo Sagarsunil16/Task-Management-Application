@@ -5,6 +5,7 @@ import { TaskStatus } from "../domain/enums/TaskStatus";
 import { TaskPriority } from "../domain/enums/TaskPriority";
 import { ApiError } from "../domain/errors/ApiError";
 import { IUser } from "../domain/entities/User";
+import { ITask } from "../domain/entities/Task";
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 
 describe("TaskUseCase", () => {
@@ -26,6 +27,7 @@ describe("TaskUseCase", () => {
       findById: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      deleteTasksByUserId: jest.fn(),
       getDashboardStats: jest.fn(),
     } as unknown as jest.Mocked<ITaskEngine>;
 
@@ -47,8 +49,8 @@ describe("TaskUseCase", () => {
         priority: TaskPriority.MEDIUM,
       };
 
-      const expectedTask = { _id: "1", ...taskData, userId: "user1" };
-      taskEngineMock.create.mockResolvedValue(expectedTask as any);
+      const expectedTask: ITask = { _id: "1", ...taskData, userId: "user1" };
+      taskEngineMock.create.mockResolvedValue(expectedTask);
 
       const result = await taskUseCase.createTask(taskData, mockUser);
 
@@ -60,7 +62,14 @@ describe("TaskUseCase", () => {
 
   describe("getTasks", () => {
     it("should return tasks for a user", async () => {
-      taskEngineMock.findAllByUser.mockResolvedValue({ tasks: [{ _id: "1", title: "Task 1" } as any], total: 1 });
+      const task: ITask = {
+        _id: "1",
+        userId: "user1",
+        title: "Task 1",
+        status: TaskStatus.TODO,
+        priority: TaskPriority.MEDIUM,
+      };
+      taskEngineMock.findAllByUser.mockResolvedValue({ tasks: [task], total: 1 });
 
       const result = await taskUseCase.getTasks({}, mockUser);
 
@@ -78,8 +87,8 @@ describe("TaskUseCase", () => {
     });
 
     it("should update task successfully", async () => {
-      const updatedTask = { _id: "task1", title: "New Title", userId: "user1", status: TaskStatus.TODO, priority: TaskPriority.MEDIUM, description: "Desc", user: mockUser._id as any };
-      taskEngineMock.update.mockResolvedValue(updatedTask as any);
+      const updatedTask: ITask = { _id: "task1", title: "New Title", userId: "user1", status: TaskStatus.TODO, priority: TaskPriority.MEDIUM, description: "Desc" };
+      taskEngineMock.update.mockResolvedValue(updatedTask);
 
       const result = await taskUseCase.updateTask({ id: "task1" }, { title: "New Title" }, mockUser);
 

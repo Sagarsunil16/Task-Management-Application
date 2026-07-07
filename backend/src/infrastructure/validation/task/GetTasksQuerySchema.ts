@@ -13,4 +13,5 @@ export const GetTasksQuerySchema = Joi.object({
   order: Joi.string().valid("asc", "desc").optional(),
   page: Joi.number().integer().min(1).optional(),
   limit: Joi.number().integer().min(1).optional(),
+  search: Joi.string().allow("").optional(),
 });

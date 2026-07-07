@@ -2,11 +2,11 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { socketClient } from "@/infrastructure/sockets/socketClient";
 import { socketTaskCreated, socketTaskUpdated, socketTaskDeleted, fetchDashboardStats } from "@/application/tasks/taskSlice";
-import { RootState } from "@/application/store";
+import { RootState, AppDispatch } from "@/application/store";
 import type { ITask } from "@/domain/task/entities/ITask";
 
 export const useSocket = () => {
-  const dispatch = useDispatch<any>();
+  const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {

@@ -1,25 +1,29 @@
 import React from "react";
 import type { SidebarProps } from "./SidebarProps";
-import { SidebarContainer, LogoArea, NavList, NavItem, BottomActions } from "./Sidebar.styled";
-import { Typography, Box, IconButton } from "@mui/material";
+import { 
+  SidebarContainer, 
+  LogoArea, 
+  NavList, 
+  NavItem, 
+  BottomActions,
+  CreateTaskButton,
+  ActionItem
+} from "./Sidebar.styled";
+import { Typography } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { useGetTheme } from "@/presentation/theme/ThemeContext";
 
 // Icons
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBulletedOutlined";
 import ViewKanbanOutlinedIcon from "@mui/icons-material/ViewKanbanOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
-import TaskAltIcon from "@mui/icons-material/TaskAlt";
 
 export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { handleLogout, user } = useAuth();
-  const { mode, toggleTheme } = useGetTheme();
+  const { handleLogout } = useAuth();
 
   const handleNavigation = (path: string) => {
     navigate(path);
@@ -31,52 +35,51 @@ export const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
   return (
     <SidebarContainer>
       <LogoArea>
-        <TaskAltIcon sx={{ color: "primary.main", fontSize: 32 }} />
-        <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: "-0.5px" }}>
-          TaskFlow
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "#003d9b", letterSpacing: "-0.5px" }}>
+          Mayfair Admin
+        </Typography>
+        <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "rgba(67, 70, 84, 0.6)", textTransform: "uppercase", letterSpacing: "0.1em", mt: 0.5 }}>
+          Executive Account
         </Typography>
       </LogoArea>
 
       <NavList>
         <NavItem active={location.pathname === "/dashboard"} onClick={() => handleNavigation("/dashboard")}>
           <DashboardOutlinedIcon />
-          <Typography>Dashboard</Typography>
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Dashboard</Typography>
         </NavItem>
         
         <NavItem active={location.pathname === "/tasks"} onClick={() => handleNavigation("/tasks")}>
           <FormatListBulletedOutlinedIcon />
-          <Typography>All Tasks</Typography>
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Tasks</Typography>
         </NavItem>
         
         <NavItem active={location.pathname === "/kanban"} onClick={() => handleNavigation("/kanban")}>
           <ViewKanbanOutlinedIcon />
-          <Typography>Kanban Board</Typography>
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Kanban</Typography>
+        </NavItem>
+
+        <NavItem active={location.pathname === "/settings"} onClick={() => handleNavigation("/settings")}>
+          <SettingsOutlinedIcon />
+          <Typography sx={{ fontSize: "14px", fontWeight: 500 }}>Settings</Typography>
         </NavItem>
       </NavList>
 
       <BottomActions>
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 2 }}>
-          <Typography variant="body2" color="text.secondary">
-            {mode === "dark" ? "Dark Mode" : "Light Mode"}
-          </Typography>
-          <IconButton aria-label={`Switch to ${mode === "dark" ? "light" : "dark"} mode`} onClick={toggleTheme} size="small">
-            {mode === "dark" ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
-          </IconButton>
-        </Box>
-        
-        <Box sx={{ px: 2, display: "flex", flexDirection: "column", gap: 1 }}>
-          <Typography variant="caption" color="text.disabled">
-            Logged in as
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap title={user?.email}>
-            {user?.email}
-          </Typography>
-        </Box>
+        <CreateTaskButton onClick={() => handleNavigation("/tasks")}>
+          Manage Tasks
+        </CreateTaskButton>
 
-        <NavItem onClick={handleLogout} sx={{ color: "error.main", "&:hover": { color: "error.dark" } }}>
-          <LogoutOutlinedIcon sx={{ color: "error.main" }} />
-          <Typography>Logout</Typography>
-        </NavItem>
+        <ActionItem 
+          onClick={async () => {
+            await handleLogout();
+            navigate("/login");
+          }}
+          sx={{ color: '#d32f2f', '&:hover': { backgroundColor: 'rgba(211, 47, 47, 0.05)', color: '#b71c1c' } }}
+        >
+          <LogoutOutlinedIcon />
+          <Typography sx={{ fontSize: "12px", fontWeight: 500 }}>Logout</Typography>
+        </ActionItem>
       </BottomActions>
     </SidebarContainer>
   );

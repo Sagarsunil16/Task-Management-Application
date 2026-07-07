@@ -22,4 +22,18 @@ export class UserRepository implements IUserRepository {
   async updateRefreshToken(userId: string, refreshToken: string | null): Promise<void> {
     await UserModel.findByIdAndUpdate(userId, { refreshToken });
   }
+
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    await UserModel.findByIdAndUpdate(userId, { password: passwordHash });
+  }
+
+  async updateProfile(userId: string, name: string): Promise<IUser | null> {
+    const updatedUser = await UserModel.findByIdAndUpdate(userId, { name }, { new: true }).lean();
+    return updatedUser ? (updatedUser as unknown as IUser) : null;
+  }
+
+  async deleteUser(userId: string): Promise<boolean> {
+    const result = await UserModel.deleteOne({ _id: userId });
+    return result.deletedCount > 0;
+  }
 }

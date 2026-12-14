@@ -209,6 +209,3 @@ This starts MongoDB on `27017`, the backend on `5000`, and the Nginx/frontend co
 - Authentication endpoints are rate limited, and API responses receive defensive security headers
 - CORS accepts only the configured frontend origin and credentials
 
-## AI assistance disclosure
-
-Antigravity was used to assist with coding and documentation. All generated changes were reviewed, tested, and understood by the author, who remains responsible for the implementation and can explain its design in a follow-up interview.
